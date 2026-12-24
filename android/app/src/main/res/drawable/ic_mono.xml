@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The logo in one colour (paths of scripts/logo.mjs). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="432" android:viewportHeight="432">
+    <group android:translateX="147" android:translateY="130.7" android:scaleX="0.595" android:scaleY="0.595">
+        <path android:fillColor="#FFFFFF" android:pathData="M20 40a20 20 0 0 1 20-20h24a20 20 0 0 1 20 20v138a24 24 0 0 0 24 24h84a20 20 0 0 1 20 20v24a20 20 0 0 1-20 20H88a68 68 0 0 1-68-68z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M112 48v110a14 14 0 0 0 21.500 11.900l80-55a14 14 0 0 0 0-23.800l-80-55A14 14 0 0 0 112 48z" />
+    </group>
+</vector>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Xtream servers are almost always plain http, so cleartext must stay allowed.
+     Only system certificate authorities are trusted (no user-installed CAs),
+     which blocks interception of https providers by a rogue certificate. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

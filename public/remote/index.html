@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07060d" />
+    <title>Télécommande Lumen</title>
+    <link rel="stylesheet" href="remote.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" hidden>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 14.5 12 8.5l6 6" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h10a6 6 0 0 1 0 12" transform="translate(0 -3)" /></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h4l5-4v13l-5-4H4zM17 9.5l5 5M22 9.5l-5 5" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M4 6v12l8-6zM16 6v12M20 6v12" /></symbol>
+      <symbol id="i-guide" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9.5h18M3 15h18M9 9.5V15M15 15v5" /></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20.5a2.2 2.2 0 0 0 4 0" /></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" /></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor" /><path d="M5 11a7 7 0 0 0 14 0M12 18v4" /></symbol>
+    </svg>
+
+    <header>
+      <button id="close" class="bare" aria-label="Fermer" hidden><svg><use href="#i-x" /></svg></button>
+      <button id="who" class="who" disabled><b id="tv">Lumen</b><span id="status" role="status">Télécommande</span></button>
+      <button id="bell" class="bare" aria-label="Rappels" hidden><svg><use href="#i-bell" /></svg><i id="bell-count"></i></button>
+    </header>
+
+    <a id="get" class="notice" href="/Lumen-Telecommande.apk" hidden><b>Installer l’app Télécommande</b><span>Avec le micro et les rappels, sans passer par le navigateur</span></a>
+    <button id="update" class="notice" hidden><b>Mise à jour prête</b><span>Toucher pour l’installer</span></button>
+
+    <main id="pairing" hidden>
+      <img class="logo" src="/remote/logo.webp" alt="" />
+      <h1>Connecter la TV</h1>
+      <p>Sur la TV, dans Lumen, ouvrez <b>Téléphone</b> dans le menu de gauche. Un code à 6 chiffres s’affiche.</p>
+      <div id="found"></div>
+      <form id="pair">
+        <label id="address-field">Adresse affichée sur la TV
+          <input id="address" inputmode="decimal" autocomplete="off" placeholder="192.168.1.20:8765" />
+        </label>
+        <label>Code
+          <input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" />
+        </label>
+        <button class="primary">Connecter</button>
+      </form>
+    </main>
+
+    <main id="remote" hidden>
+      <div class="pad">
+        <button data-key="up" class="up" aria-label="Haut"><svg><use href="#i-chevron" /></svg></button>
+        <button data-key="left" class="left" aria-label="Gauche"><svg><use href="#i-chevron" /></svg></button>
+        <button data-key="ok" class="ok">OK</button>
+        <button data-key="right" class="right" aria-label="Droite"><svg><use href="#i-chevron" /></svg></button>
+        <button data-key="down" class="down" aria-label="Bas"><svg><use href="#i-chevron" /></svg></button>
+      </div>
+      <div class="row four">
+        <button data-key="back"><svg><use href="#i-back" /></svg>Retour</button>
+        <button id="guide"><svg><use href="#i-guide" /></svg>Guide</button>
+        <button data-key="playpause"><svg><use href="#i-play" /></svg>Pause</button>
+        <button data-key="mute"><svg><use href="#i-mute" /></svg>Muet</button>
+      </div>
+      <div class="row three">
+        <div class="rocker"><button data-key="volup" aria-label="Augmenter le volume"><svg><use href="#i-plus" /></svg></button><span>Volume</span><button data-key="voldown" aria-label="Baisser le volume"><svg><use href="#i-minus" /></svg></button></div>
+        <button id="mic" aria-label="Commande vocale"><svg><use href="#i-mic" /></svg></button>
+        <div class="rocker"><button data-key="next" aria-label="Chaîne ou épisode suivant"><svg><use href="#i-plus" /></svg></button><span>Chaîne</span><button data-key="prev" aria-label="Chaîne ou épisode précédent"><svg><use href="#i-minus" /></svg></button></div>
+      </div>
+      <p id="heard" role="status" aria-live="polite"></p>
+      <button id="write" class="link">Écrire au lieu de parler</button>
+      <form id="say" hidden>
+        <input id="text" enterkeyhint="send" autocomplete="off" lang="fr" placeholder="mets TF1, volume à 30…" aria-label="Commande" />
+        <button class="primary" aria-label="Envoyer"><svg><use href="#i-send" /></svg></button>
+      </form>
+    </main>
+
+    <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+      <div class="card">
+        <h2 id="sheet-title"></h2>
+        <p id="sheet-text"></p>
+        <ul id="sheet-list"></ul>
+        <a id="sheet-ok" class="primary" role="button" href="#"></a>
+        <a id="sheet-alt" class="link" role="button" href="#" hidden></a>
+        <button id="sheet-no" class="link">Fermer</button>
+      </div>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="remote.js"></script>
+  </body>
+</html>

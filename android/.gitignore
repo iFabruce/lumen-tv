@@ -1,0 +1,9 @@
+.gradle/
+build/
+app/build/
+local.properties
+keystore.properties
+*.jks
+# Copied by scripts/build-apk.mjs
+app/src/*/assets/www/
+app/src/player/assets/telecommande.apk

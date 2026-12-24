@@ -1,0 +1,14 @@
+name: Idée
+description: Proposer une amélioration
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Quel besoin ?
+      description: Dans quelle situation, sur quel appareil ? English is welcome.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: Votre idée

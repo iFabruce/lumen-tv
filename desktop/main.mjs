@@ -1,0 +1,60 @@
+// Desktop app: starts the local server (server/index.mjs) and shows it in a window.
+import { app, BrowserWindow, dialog, Menu, session, shell } from 'electron';
+import { once } from 'node:events';
+import { join } from 'node:path';
+
+// Fixed port: favourites and progress are stored per address, so a new port would lose them.
+// Not 5174, so that `npm start` can run at the same time.
+const PORT = '51740';
+const URL_APP = `http://127.0.0.1:${PORT}`;
+let win;
+
+function openWindow() {
+  win = new BrowserWindow({
+    width: 1280,
+    height: 800,
+    minWidth: 800,
+    minHeight: 500,
+    title: 'Lumen',
+    backgroundColor: '#07060d',
+    webPreferences: { autoplayPolicy: 'no-user-gesture-required' },
+  });
+  // The window only ever shows Lumen; web links go to the default browser.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/i.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (e) => {
+    if (new URL(e.url).origin !== URL_APP) e.preventDefault();
+  });
+  win.loadURL(URL_APP);
+}
+
+async function start() {
+  await app.whenReady();
+  Menu.setApplicationMenu(null);
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, done) => done(permission === 'fullscreen'));
+  process.env.PORT = PORT;
+  process.env.LUMEN_DATA = join(app.getPath('userData'), 'data');
+  try {
+    const { server } = await import('../server/index.mjs');
+    if (!server.listening) await once(server, 'listening');
+  } catch (err) {
+    const why = err?.code === 'EADDRINUSE' ? `Le port ${PORT} est déjà utilisé par un autre programme.` : String(err?.message || err);
+    dialog.showErrorBox('Lumen ne peut pas démarrer', why);
+    return app.quit();
+  }
+  openWindow();
+}
+
+if (app.requestSingleInstanceLock()) {
+  app.on('second-instance', () => {
+    if (!win) return;
+    if (win.isMinimized()) win.restore();
+    win.focus();
+  });
+  app.on('window-all-closed', () => app.quit());
+  start();
+} else {
+  app.quit();
+}

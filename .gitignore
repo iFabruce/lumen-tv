@@ -1,0 +1,15 @@
+node_modules
+dist
+release
+.claude
+*.log
+.DS_Store
+
+# Xtream accounts, in clear text
+data
+.env*
+
+# Android signing
+*.jks
+*.keystore
+keystore.properties

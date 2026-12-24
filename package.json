@@ -1,0 +1,77 @@
+{
+  "name": "lumen-tv",
+  "productName": "Lumen",
+  "private": true,
+  "version": "1.6.0",
+  "type": "module",
+  "main": "desktop/main.mjs",
+  "description": "Lecteur IPTV Xtream Codes fluide et moderne",
+  "license": "MIT",
+  "author": "iFabruce",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iFabruce/lumen-tv.git"
+  },
+  "homepage": "https://github.com/iFabruce/lumen-tv",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "start": "node server/index.mjs",
+    "typecheck": "tsc --noEmit",
+    "apk": "node scripts/build-apk.mjs",
+    "publish-apk": "node scripts/publish.mjs",
+    "desktop": "npm run build && electron .",
+    "exe": "npm run build && electron-builder --win --publish never",
+    "logo": "electron scripts/logo.mjs",
+    "apk:debug": "node scripts/build-apk.mjs --debug",
+    "demo": "node scripts/demo-server.mjs"
+  },
+  "dependencies": {
+    "hls.js": "^1.7.4",
+    "mpegts.js": "^1.8.2",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  },
+  "build": {
+    "appId": "app.lumen.desktop",
+    "directories": {
+      "output": "release/desktop"
+    },
+    "files": [
+      "desktop/**",
+      "server/**",
+      "dist/**",
+      "package.json",
+      "!node_modules/**"
+    ],
+    "electronLanguages": [
+      "fr",
+      "en-US"
+    ],
+    "icon": "desktop/icon.png",
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "artifactName": "Lumen-Setup.${ext}",
+      "installerLanguages": [
+        "fr_FR"
+      ],
+      "language": "1036"
+    }
+  }
+}

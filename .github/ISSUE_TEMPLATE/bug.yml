@@ -1,0 +1,38 @@
+name: Bug
+description: Quelque chose ne marche pas
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Ne publiez jamais votre serveur, identifiant, mot de passe ou lien M3U.** English is welcome."
+  - type: textarea
+    id: what
+    attributes:
+      label: Que se passe-t-il ?
+      description: Et qu’attendiez-vous à la place ?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Comment le reproduire ?
+      placeholder: "1. Ouvrir Films\n2. …"
+    validations: { required: true }
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Appareil
+      options: [Windows, Android TV ou Google TV, Téléphone ou tablette Android, Télécommande sur téléphone, Navigateur]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version de Lumen et modèle de l’appareil
+      placeholder: 1.6.0, Chromecast avec Google TV
+    validations: { required: true }
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Vie privée
+      options:
+        - label: J’ai retiré mes identifiants et l’adresse de mon serveur.
+          required: true
