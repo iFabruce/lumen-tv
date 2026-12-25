@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -30,11 +31,11 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.HttpDataSource
-import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.audio.AudioSink
@@ -53,8 +54,8 @@ import java.util.Locale
 /**
  * Full-screen ExoPlayer: hardware decoding, MPEG-TS / HLS / MP4 / MKV, AC3 and
  * DTS sent to the TV or amplifier unless the volume is evened out (Leveler).
- * Live: up/down or CH± zap, OK shows the channel and its programme, left opens
- * the guide, right changes the sound mode.
+ * Live: up/down or CH± zap, OK shows the channel and its programme, OK again the
+ * languages and subtitles, left opens the guide, right changes the sound mode.
  * Films and series: standard controls, next episode chained automatically.
  */
 @OptIn(UnstableApi::class)
@@ -75,6 +76,9 @@ class PlayerActivity : Activity() {
     private lateinit var nowTimes: TextView
     private lateinit var status: TextView
     private lateinit var loader: LogoLoader
+    private lateinit var tracksPanel: TracksPanel
+    private lateinit var nowTracks: TextView
+    private var tracksButton: ImageButton? = null
 
     private var items = listOf<Item>()
     private var live = false
@@ -83,6 +87,8 @@ class PlayerActivity : Activity() {
     private var retries = 0
     private var failed = false
     private var serving = false
+    /** Last moment this channel was really playing; 0 since the last zap. */
+    private var playedAt = 0L
 
     // Programme kept by the server, watched like a film.
     private var replay: Replay? = null
@@ -106,6 +112,8 @@ class PlayerActivity : Activity() {
     private val hideInfo = Runnable { fadeInfo(false) }
     private val hideNotice = Runnable { if (!failed) status.visibility = View.GONE }
     private val loadZapped = Runnable { loadLive() }
+    private val reconnect = Runnable { loadLive(keepPicture = true) }
+    private val stuck = Runnable { if (live && !failed && player.playWhenReady) reconnectLive() }
     private val sample = object : Runnable {
         override fun run() {
             if (!live && !failed) {
@@ -123,7 +131,8 @@ class PlayerActivity : Activity() {
             .setUserAgent(NativeProxy.UA)
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(10_000)
-            .setReadTimeoutMs(20_000)
+            // A silent channel is dead sooner than a slow film.
+            .setReadTimeoutMs(if (live) 12_000 else 20_000)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -137,11 +146,9 @@ class PlayerActivity : Activity() {
         hideSystemBars() // needs the decor view created by setContentView
 
         player = ExoPlayer.Builder(this, LevelerRenderers(this, leveler).setEnableDecoderFallback(true))
-            .setLoadControl(
-                // Starts after 1.5 s of buffer, keeps up to 50 s: smooth even on weak connections.
-                DefaultLoadControl.Builder().setBufferDurationsMs(15_000, 50_000, 1_500, 3_000).build(),
-            )
+            .setLoadControl(Reserve(live))
             .build()
+        TrackChoice.apply(this, player)
         player.addListener(listener)
         player.addAnalyticsListener(object : AnalyticsListener {
             override fun onAudioTrackInitialized(time: AnalyticsListener.EventTime, config: AudioSink.AudioTrackConfig) {
@@ -155,6 +162,7 @@ class PlayerActivity : Activity() {
 
         if (live) {
             view.useController = false
+            view.setOnClickListener { infoOrTracks() }
             loadLive()
         } else {
             view.useController = true
@@ -208,13 +216,14 @@ class PlayerActivity : Activity() {
 
     private fun source(item: Item, url: String): MediaSource {
         val media = MediaItem.Builder().setUri(url).setMediaId(item.key ?: url).build()
-        val path = Uri.parse(url).path.orEmpty().lowercase()
-        return if (path.endsWith(".m3u8")) {
+        return if (isHls(url)) {
             HlsMediaSource.Factory(http).setAllowChunklessPreparation(true).createMediaSource(media)
         } else {
             ProgressiveMediaSource.Factory(http).createMediaSource(media)
         }
     }
+
+    private fun isHls(url: String) = Uri.parse(url).path.orEmpty().lowercase().endsWith(".m3u8")
 
     // ---- replays ---------------------------------------------------------
 
@@ -240,14 +249,27 @@ class PlayerActivity : Activity() {
 
     // ---- live -----------------------------------------------------------
 
-    private fun loadLive() {
+    private fun loadLive(keepPicture: Boolean = false) {
+        handler.removeCallbacks(reconnect)
+        view.setKeepContentOnPlayerReset(keepPicture)
         val item = items[index]
         val url = if (useFallback && item.fallback != null) item.fallback else item.url
         failed = false
         status.visibility = View.GONE
         player.setMediaSource(source(item, url))
+        // The same channel again: ExoPlayer opens it by itself if the provider hangs up,
+        // while the reserve is still playing.
+        if (!isHls(url)) player.addMediaSource(source(item, url))
         player.prepare()
         player.playWhenReady = true
+    }
+
+    /** It worked a moment ago: a busy provider often refuses for a few seconds. Insists. */
+    private fun reconnectLive() {
+        if (++retries % 3 == 0 && items[index].fallback != null) useFallback = !useFallback
+        loader.show(true)
+        handler.removeCallbacks(reconnect)
+        handler.postDelayed(reconnect, (500L shl (retries - 1).coerceAtMost(4)))
     }
 
     private fun zap(delta: Int) {
@@ -255,6 +277,9 @@ class PlayerActivity : Activity() {
         index = (index + delta).mod(items.size)
         useFallback = false
         retries = 0
+        playedAt = 0
+        TrackChoice.apply(this, player)
+        handler.removeCallbacks(reconnect)
         showInfo()
         // Holding the key scrolls through channels; the stream switches once it stops.
         handler.removeCallbacks(loadZapped)
@@ -273,6 +298,7 @@ class PlayerActivity : Activity() {
             if (live) {
                 val item = items[index]
                 when {
+                    playedAt > 0 && SystemClock.elapsedRealtime() - playedAt < 120_000 -> reconnectLive()
                     // Refused or failing twice: try the other format (TS <-> HLS).
                     !useFallback && item.fallback != null && (refused || retries >= 1) -> {
                         useFallback = true
@@ -288,9 +314,10 @@ class PlayerActivity : Activity() {
                 }
             } else if (replay != null) {
                 replayError(refused)
-            } else if (!refused && retries < 2) {
+            } else if (!refused && retries < 5) {
                 retries++
-                player.prepare() // resumes at the same position
+                loader.show(true)
+                handler.postDelayed({ player.prepare() }, 700L * retries) // resumes at the same position
             } else {
                 fail("Lecture impossible (${error.errorCodeName})\nRetour pour quitter")
             }
@@ -301,11 +328,21 @@ class PlayerActivity : Activity() {
                 retries = 0
                 status.visibility = View.GONE
             }
+            if (isPlaying || playedAt > 0) playedAt = SystemClock.elapsedRealtime()
         }
+
+        override fun onTracksChanged(tracks: Tracks) = showTracks()
 
         override fun onPlaybackStateChanged(state: Int) {
             // Idle: between two attempts, the logo stays.
             if (state == Player.STATE_BUFFERING) loader.show(true) else if (state != Player.STATE_IDLE) loader.show(false)
+            handler.removeCallbacks(stuck)
+            if (live && state == Player.STATE_BUFFERING) {
+                if (playedAt > 0) Reserve.stalled(SystemClock.elapsedRealtime())
+                handler.postDelayed(stuck, 25_000)
+            }
+            // A channel has no end: the provider hung up.
+            if (live && state == Player.STATE_ENDED) return reconnectLive()
             if (!live && state == Player.STATE_ENDED) {
                 // A server that hangs up in the middle of a match: goes on from there.
                 val r = shown
@@ -320,6 +357,15 @@ class PlayerActivity : Activity() {
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            if (live && reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) {
+                // Second connection in use: keeps another one ready behind it.
+                handler.post {
+                    if (player.mediaItemCount != 2 || player.currentMediaItemIndex != 1) return@post
+                    val item = items[index]
+                    player.removeMediaItem(0)
+                    player.addMediaSource(source(item, if (useFallback && item.fallback != null) item.fallback else item.url))
+                }
+            }
             if (live || replay != null) return
             val done = reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO
             curKey?.let {
@@ -339,13 +385,21 @@ class PlayerActivity : Activity() {
     // ---- keys -----------------------------------------------------------
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (::tracksPanel.isInitialized && tracksPanel.open && event.keyCode !in VOLUME) {
+            tracksPanel.key(event)
+            return true
+        }
+        if (event.keyCode in TRACK_KEYS) {
+            if (!down(event)) showTracksPanel()
+            return true
+        }
         if (live) {
             val handled = when (event.keyCode) {
                 KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> { if (down(event)) zap(1); true }
                 KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> { if (down(event)) zap(-1); true }
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                     if (down(event)) {
-                        if (failed) { retries = 0; useFallback = false; loadLive() } else showInfo()
+                        if (failed) { retries = 0; useFallback = false; loadLive() } else if (event.repeatCount == 0) infoOrTracks()
                     }
                     true
                 }
@@ -364,6 +418,28 @@ class PlayerActivity : Activity() {
             if (handled) return true
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    // ---- languages and subtitles ----------------------------------------
+
+    /** OK on a channel: what is on, then the choices. */
+    private fun infoOrTracks() {
+        if (infoBox.visibility == View.VISIBLE && TrackChoice.any(player)) showTracksPanel() else showInfo()
+    }
+
+    private fun showTracksPanel() {
+        if (failed || !TrackChoice.any(player)) return
+        handler.removeCallbacks(hideInfo)
+        fadeInfo(false)
+        view.hideController()
+        tracksPanel.show(player) { if (!live) view.requestFocus() }
+    }
+
+    private fun showTracks() {
+        val any = TrackChoice.any(player)
+        tracksButton?.visibility = if (any) View.VISIBLE else View.GONE
+        nowTracks.text = if (any) TrackChoice.summary(player) else ""
+        nowTracks.visibility = if (live && any) View.VISIBLE else View.GONE
     }
 
     // ---- evened-out volume ----------------------------------------------
@@ -559,6 +635,14 @@ class PlayerActivity : Activity() {
                 }
             }
             bar.addView(soundButton, 0)
+            tracksButton = ImageButton(this, null, 0, androidx.media3.ui.R.style.ExoStyledControls_Button_Bottom).apply {
+                setImageResource(R.drawable.ic_tracks)
+                contentDescription = "Langue et sous-titres"
+                isFocusable = true
+                visibility = View.GONE
+                setOnClickListener { showTracksPanel() }
+            }
+            bar.addView(tracksButton, 0)
             showSoundButton()
         }
 
@@ -605,6 +689,8 @@ class PlayerActivity : Activity() {
         nowBox.addView(nowBar, LinearLayout.LayoutParams(-1, dp(4)).apply { topMargin = dp(8); bottomMargin = dp(8) })
         nowBox.addView(nowTimes)
         infoBox.addView(nowBox, LinearLayout.LayoutParams(-1, -2))
+        nowTracks = label(15f, soft).apply { visibility = View.GONE }
+        infoBox.addView(nowTracks, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         root.addView(infoBox, FrameLayout.LayoutParams(-1, -2, if (live) Gravity.BOTTOM else Gravity.TOP).apply {
             if (live) setMargins(dp(28), 0, dp(28), dp(24))
         })
@@ -622,6 +708,7 @@ class PlayerActivity : Activity() {
             visibility = View.GONE
         }
         root.addView(status, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+        tracksPanel = TracksPanel(this, root)
         setContentView(root)
     }
 
@@ -640,6 +727,9 @@ class PlayerActivity : Activity() {
     }
 
     companion object {
+        private val TRACK_KEYS = setOf(KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_CAPTIONS, KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK)
+        private val VOLUME = setOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)
+
         private val SURROUND = setOf(
             MimeTypes.AUDIO_AC3, MimeTypes.AUDIO_E_AC3, MimeTypes.AUDIO_E_AC3_JOC, MimeTypes.AUDIO_AC4, MimeTypes.AUDIO_TRUEHD,
             MimeTypes.AUDIO_DTS, MimeTypes.AUDIO_DTS_HD, MimeTypes.AUDIO_DTS_EXPRESS,

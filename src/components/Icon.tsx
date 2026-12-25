@@ -43,6 +43,7 @@ const PATHS = {
   ball: '<circle cx="12" cy="12" r="10"/><path d="m12 7.5 4.3 3.1-1.6 5H9.3l-1.6-5zM12 7.5V2.2M16.3 10.6l5-1.6M14.7 15.6l3.2 4.4M9.3 15.6 6.1 20M7.7 10.6l-5-1.6"/>',
   trend: '<path d="m2 17 7-7 4 4 9-9M16 5h6v6"/>',
   spark: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/>',
+  subtitles: '<rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M6 15.5h5M14 15.5h4M6 11.5h3M12 11.5h6"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
 };
 

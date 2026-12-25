@@ -2,6 +2,16 @@
 
 Ce fichier suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.7.0] - 2026-12-25
+
+### Ajouté
+- Langue et sous-titres au choix, en direct et dans les films et séries. Le choix est gardé pour la suite.
+
+### Corrigé
+- Direct : l’image ne reste plus figée quand le fournisseur coupe la connexion. Lumen se reconnecte pendant que la réserve joue.
+- Direct : la réserve d’image n’est plus jetée, et elle s’agrandit quand le réseau est instable.
+- Films : une connexion coupée reprend au même endroit.
+
 ## [1.6.0] - 2026-12-24
 
 ### Ajouté
@@ -21,5 +31,6 @@ Ce fichier suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le [
 
 Dernière version avant l’ouverture du code.
 
+[1.7.0]: https://github.com/iFabruce/lumen-tv/releases/tag/v1.7.0
 [1.6.0]: https://github.com/iFabruce/lumen-tv/releases/tag/v1.6.0
 [1.5.1]: https://github.com/iFabruce/lumen-tv/releases/tag/v1.5.1

@@ -58,6 +58,10 @@ export interface Settings {
   calm: boolean;
   /** Loudest level (%) a voice command may set. */
   voiceMax: number;
+  /** Usual language of films and channels ('fr', 'en'…); empty: the first one. */
+  audioLang: string;
+  /** Language of the subtitles; empty: none. */
+  subLang: string;
 }
 
 export interface Progress {
@@ -118,6 +122,8 @@ export const settingsStore = createStore<Settings>('lumen.settings', {
   sounds: isTv,
   calm: false,
   voiceMax: 60,
+  audioLang: 'fr',
+  subLang: '',
 });
 export const favStore = createStore<Record<string, true>>('lumen.favs', {});
 export const progressStore = createStore<Record<string, Progress>>('lumen.progress', {});

@@ -44,7 +44,7 @@ Sans clé de signature, utilisez `npm run apk:debug`. Avec elle, deux fichiers s
 
 Les deux viennent du même module Gradle (variantes `player` et `remote`).
 
-- **Lecture native ExoPlayer (Media3)** : décodage matériel, MPEG-TS, HLS, MP4 et MKV, son AC3/DTS décodé par Lumen si l'appareil le permet, sinon transmis au téléviseur ou à l'ampli. En direct, ▲ ▼ ou CH+/CH− changent de chaîne et OK affiche le nom de la chaîne. Pour les films et séries : contrôles standard, piste audio et sous-titres via ⚙, épisode suivant automatique.
+- **Lecture native ExoPlayer (Media3)** : décodage matériel, MPEG-TS, HLS, MP4 et MKV, son AC3/DTS décodé par Lumen si l'appareil le permet, sinon transmis au téléviseur ou à l'ampli. En direct, ▲ ▼ ou CH+/CH− changent de chaîne et OK affiche le nom de la chaîne. Un second appui sur OK ouvre « Langue » et « Sous-titres ». Pour les films et séries : contrôles standard, bouton de langue et de sous-titres en bas à droite, épisode suivant automatique.
 - **Télécommande** : les flèches déplacent la sélection dans toute l'interface, OK valide, Retour ferme la fenêtre ouverte. Deux appuis sur Retour quittent l'app.
 - **Sécurité** :
   - Le compte est chiffré en AES-256-GCM avec une clé du Keystore Android, impossible à extraire.
@@ -125,10 +125,23 @@ Les serveurs Xtream n'envoient pas d'en-têtes CORS : un navigateur ne peut pas 
 ## Ce qui rend la lecture fluide
 
 - **Direct** : MPEG-TS via mpegts.js (démarrage rapide), avec bascule automatique sur HLS (hls.js) en cas d'échec, et l'inverse si HLS est choisi dans les réglages.
-- **Reconnexion automatique** : un flux figé est relancé. Un direct qui a pris trop de retard revient près du direct.
+- **Reconnexion automatique** : si le fournisseur coupe ou se tait, Lumen se reconnecte pendant que la réserve joue, puis raccorde la suite. En cas de refus, il insiste jusqu’à 2 minutes en alternant MPEG-TS et HLS.
+- **Réserve adaptative** : après une coupure, Lumen garde plus d’avance (de 2 à 12 secondes). Le direct a alors un peu plus de retard, mais se fige moins.
+- **Films** : une connexion coupée en cours de lecture reprend au même octet.
 - **Zapping** avec ↑/↓ : la chaîne change après une courte pause, pour ne pas inonder le serveur quand on maintient la touche.
 - **Listes virtualisées** : seuls les éléments visibles sont affichés, même avec 100 000 films.
 - **Cache local** (IndexedDB, 6 h) : le catalogue s'ouvre instantanément au démarrage suivant. Réglages → « Actualiser » le recharge.
+
+## Langue et sous-titres
+
+Le bouton de sous-titres du lecteur (touche L) liste les langues et les sous-titres envoyés par le fournisseur. Lumen retient le choix pour les chaînes et films suivants. Si rien n’apparaît, le flux n’en contient pas.
+
+| | Navigateur et Windows | Android TV |
+| --- | --- | --- |
+| Direct | Sous-titres DVB (image) et HLS | Sous-titres DVB et HLS |
+| Films | Texte : SRT, ASS, MP4 | Texte et image (PGS, VobSub) |
+
+Les sous-titres télétexte (page 888) ne sont pas pris en charge.
 
 ## Raccourcis
 
@@ -137,6 +150,7 @@ Les serveurs Xtream n'envoient pas d'en-têtes CORS : un navigateur ne peut pas 
 | Espace / K | Lecture / pause |
 | F, double-clic | Plein écran |
 | M | Muet |
+| L | Langue et sous-titres |
 | ↑ ↓ (direct) | Naviguer / zapper, Entrée pour lire |
 | ← → (VOD) | −10 s / +10 s |
 | N / P | Épisode ou chaîne suivant / précédent |
@@ -145,4 +159,4 @@ Les serveurs Xtream n'envoient pas d'en-têtes CORS : un navigateur ne peut pas 
 
 ## Limites connues
 
-Le navigateur décode ce que Chrome/Edge savent décoder : H.264/H.265 + AAC/MP3. Les films en MKV avec audio AC3/DTS peuvent rester muets ou ne pas se lancer.
+Le navigateur décode ce que Chrome/Edge savent décoder : H.264/H.265 + AAC/MP3. Les films en MKV avec audio AC3/DTS peuvent rester muets ou ne pas se lancer. Si le film a aussi une piste AAC, Lumen la choisit.

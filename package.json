@@ -2,7 +2,7 @@
   "name": "lumen-tv",
   "productName": "Lumen",
   "private": true,
-  "version": "1.6.0",
+  "version": "1.7.0",
   "type": "module",
   "main": "desktop/main.mjs",
   "description": "Lecteur IPTV Xtream Codes fluide et moderne",

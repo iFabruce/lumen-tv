@@ -40,6 +40,7 @@ L’installateur Windows n’est pas signé : si Windows affiche un avertissemen
 ## Ce que fait Lumen
 
 - **Direct** : changement de chaîne rapide, reconnexion automatique, guide des programmes et rappels.
+- **Langue et sous-titres** : au choix en direct et dans les films, quand le fournisseur les envoie.
 - **Films et séries** : reprise au bon endroit, épisode suivant automatique, favoris, sorties récentes.
 - **Matchs** : retrouve les rediffusions dans les archives des chaînes de sport, si votre fournisseur les garde.
 - **Téléphone** : télécommande et commandes vocales pour la TV.

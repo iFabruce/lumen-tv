@@ -2,10 +2,15 @@
 // passes Range through (VOD seeking) and rewrites HLS playlists so every
 // segment also goes through the proxy. The upstream connection is closed as
 // soon as the player lets go, so a zap never keeps two connections open.
-import { Readable } from 'node:stream';
+// For films: /proxy/info lists the languages and subtitles, `audio=` puts one
+// first, /proxy/cues returns the subtitles read so far (see media.mjs).
+import { once } from 'node:events';
+import { arrange, describe, recall, summary, watch } from './media.mjs';
 
 const UA = 'VLC/3.0.20 LibVLC/3.0.20';
 const PASS_HEADERS = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'last-modified', 'etag'];
+const SILENCE = 15000; // no data for that long: the connection is dead
+const RESUMES = 6;
 
 const wrap = (ref, base) => '/proxy?url=' + encodeURIComponent(new URL(ref, base).href);
 
@@ -30,7 +35,8 @@ export async function handleProxy(req, res) {
     return res.end();
   }
 
-  const target = new URL(req.url, 'http://local').searchParams.get('url');
+  const asked = new URL(req.url, 'http://local');
+  const target = asked.searchParams.get('url');
   if (!target || !/^https?:\/\//i.test(target)) {
     res.statusCode = 400;
     return res.end('Paramètre url invalide');
@@ -38,13 +44,19 @@ export async function handleProxy(req, res) {
 
   const ac = new AbortController();
   res.on('close', () => ac.abort());
+  const open = (range) =>
+    fetch(target, {
+      headers: { 'user-agent': UA, accept: '*/*', 'accept-encoding': 'identity', ...(range && { range }) },
+      signal: ac.signal,
+      redirect: 'follow',
+    });
 
-  const headers = { 'user-agent': UA, accept: '*/*', 'accept-encoding': 'identity' };
-  if (req.headers.range) headers.range = req.headers.range;
+  if (asked.pathname.endsWith('/info')) return sendInfo(res, target, open);
+  if (asked.pathname.endsWith('/cues')) return sendCues(res, target, asked.searchParams.get('sub'));
 
   let up;
   try {
-    up = await fetch(target, { headers, signal: ac.signal, redirect: 'follow' });
+    up = await open(req.headers.range);
   } catch (err) {
     if (!ac.signal.aborted && !res.headersSent) {
       res.statusCode = 502;
@@ -75,7 +87,95 @@ export async function handleProxy(req, res) {
     if (v) res.setHeader(h, v);
   }
   if (!up.body) return res.end();
-  Readable.fromWeb(up.body)
-    .on('error', () => res.destroy())
-    .pipe(res);
+
+  // Bytes of the file being sent, when the server says so: a film cut on the way can then be resumed.
+  const span = /^bytes (\d+)-(\d+)\//.exec(up.headers.get('content-range') || '');
+  const whole = up.status === 200 && up.headers.get('accept-ranges') === 'bytes';
+  let at = span ? Number(span[1]) : 0;
+  const end = span ? Number(span[2]) + 1 : whole ? Number(up.headers.get('content-length')) : 0;
+  const media = up.ok ? await recall(target)?.catch(() => null) : null;
+  const patch = media && arrange(media, asked.searchParams.get('audio'));
+  const watcher = media && watch(media, at);
+
+  let tries = 0;
+  while (up) {
+    try {
+      for await (const chunk of chunks(up.body)) {
+        watcher?.push(chunk);
+        if (patch) overlay(chunk, at, patch);
+        at += chunk.length;
+        tries = 0;
+        if (!res.write(chunk)) await once(res, 'drain', { signal: ac.signal });
+      }
+      if (!end || at >= end) return res.end();
+    } catch {
+      if (!end) break;
+    }
+    // Cut before the end: asks for the rest.
+    up = null;
+    while (!up && !ac.signal.aborted && tries++ < RESUMES) {
+      await new Promise((r) => setTimeout(r, 300 * tries));
+      up = await open(`bytes=${at}-${end - 1}`).catch(() => null);
+      if (up && !(up.status === 206 && up.headers.get('content-range')?.startsWith(`bytes ${at}-`))) {
+        up.body?.cancel().catch(() => {});
+        up = null;
+      }
+    }
+  }
+  res.destroy();
+}
+
+/** Buffers from a response; throws when it goes silent. */
+async function* chunks(body) {
+  const reader = body.getReader();
+  try {
+    for (;;) {
+      let timer;
+      const silence = new Promise((_, no) => (timer = setTimeout(() => no(new Error('silence')), SILENCE)));
+      const { done, value } = await Promise.race([reader.read(), silence]).finally(() => clearTimeout(timer));
+      if (done) return;
+      yield Buffer.from(value.buffer, value.byteOffset, value.byteLength);
+    }
+  } finally {
+    reader.cancel().catch(() => {});
+  }
+}
+
+/** Replaces the part of `chunk` (at `at` in the file) covered by `patch`. */
+function overlay(chunk, at, { from, bytes }) {
+  const a = Math.max(at, from);
+  const b = Math.min(at + chunk.length, from + bytes.length);
+  if (a < b) bytes.copy(chunk, a - at, a - from, b - from);
+}
+
+const json = (res, data) => {
+  res.setHeader('content-type', 'application/json');
+  res.setHeader('cache-control', 'no-store');
+  res.end(JSON.stringify(data));
+};
+
+async function sendInfo(res, target, open) {
+  const read = async (from, to) => {
+    const r = await open(`bytes=${from}-${to - 1}`);
+    // A server without ranges sends the whole film: only its beginning can be read.
+    if (r.status !== 206 && (from || r.status !== 200)) {
+      r.body?.cancel().catch(() => {});
+      throw new Error('range');
+    }
+    const parts = [];
+    let size = 0;
+    for await (const c of chunks(r.body)) {
+      parts.push(c);
+      if ((size += c.length) >= to - from) break;
+    }
+    return Buffer.concat(parts).subarray(0, to - from);
+  };
+  const media = await describe(target, read).catch(() => null);
+  if (!res.destroyed) json(res, media ? summary(media) : { audio: [], subs: [] });
+}
+
+async function sendCues(res, target, id) {
+  const media = await recall(target)?.catch(() => null);
+  const track = media?.tracks.find((t) => t.kind === 'sub' && t.id === id);
+  json(res, track ? [...track.cues.values()] : []);
 }
