@@ -43,9 +43,30 @@ The Windows installer is unsigned. If Windows shows a warning, select **More inf
 - **Sports replays** — Find recent matches on sports channels that your provider archives.
 - **Phone remote** — Control your TV with buttons or voice commands from your phone.
 - **Android playback** — The native player balances quiet dialogue and loud action scenes.
-- **Privacy** — Your credentials stay on your device. Lumen requires no separate account and runs without ads or analytics.
+- **Privacy** — Lumen runs without ads or analytics. Read the [privacy policy](#privacy-policy) for details.
 
 See the [user guide in French](docs/GUIDE.md) for detailed instructions, keyboard shortcuts, and known limitations.
+
+## Code signing policy
+
+**Lumen 1.8.0 is unsigned.** Lumen TV is applying to the [SignPath Foundation](https://signpath.org/) for Windows code signing. If approved, signed releases will carry this credit:
+
+> Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+[The Windows workflow](https://github.com/iFabruce/lumen-tv/actions/workflows/windows.yml) builds `Lumen-Setup.exe` from the public source on a GitHub-hosted runner. Only builds from reviewed release commits on `main` are eligible for signing. Each signing request requires approval before publication.
+
+- **Committer and reviewer** — [@iFabruce](https://github.com/iFabruce) maintains the code and reviews contributions.
+- **Signing approver** — [@iFabruce](https://github.com/iFabruce) checks the source commit, build run, and installer version before approving a request.
+
+See the [privacy policy](https://github.com/iFabruce/lumen-tv#privacy-policy) for details about network requests and local storage.
+
+## Privacy policy
+
+Lumen stores your profiles, favorites, and playback progress on your device. On Windows, the local server saves account details in `data/accounts.json` and can fall back to browser storage. When you sign in or play content, Lumen sends credentials and requests to your chosen IPTV provider. Your provider and its media hosts can see your IP address and the content you request.
+
+The home screen fetches public movie charts from [Apple](https://www.apple.com/legal/privacy/) and [Cinemeta](https://www.stremio.com/privacy) and matches titles against your catalog locally. Those services receive your IP address when Lumen requests the charts. Lumen does not send them your IPTV credentials or viewing history.
+
+On Android, Lumen checks [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) for updates. The phone remote sends commands to your paired TV over the local network. When you use voice commands, your phone’s speech recognition service may process audio online under its own privacy policy.
 
 ## Development
 
