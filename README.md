@@ -1,79 +1,82 @@
 <p align="center"><img src="docs/social.png" alt="Lumen" width="720" /></p>
 
 <p align="center">
-  Un lecteur IPTV rapide et soigné pour les comptes Xtream Codes.<br />
-  Windows, Android TV, téléphone et navigateur.
+  An open-source IPTV player for Xtream Codes accounts.<br />
+  Watch live TV, movies, and series on Windows, Android TV, phones, and the web.
 </p>
 
 <p align="center">
-  <a href="https://github.com/iFabruce/lumen-tv/releases/latest"><img alt="Dernière version" src="https://img.shields.io/github/v/release/iFabruce/lumen-tv?color=6a4dff" /></a>
+  <a href="https://github.com/iFabruce/lumen-tv/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/iFabruce/lumen-tv?color=6a4dff" /></a>
   <a href="https://github.com/iFabruce/lumen-tv/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/iFabruce/lumen-tv/actions/workflows/ci.yml/badge.svg" /></a>
-  <a href="LICENSE"><img alt="Licence MIT" src="https://img.shields.io/badge/licence-MIT-6a4dff" /></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-6a4dff" /></a>
 </p>
 
-> **English:** Lumen is an open source IPTV player for Xtream Codes accounts: live TV with a guide, movies, series, voice remote. It runs on Windows, Android TV, phones and in the browser. Lumen follows your device language at startup. French locales use French, and all other locales use English.
+Lumen follows your device language at startup. It uses French on French-speaking devices and English everywhere else. The screenshots below show the French interface.
 
-![Accueil](docs/home.jpg)
+![Lumen home screen with a featured series, recently added movies, and new episodes](docs/home.png)
 
-| Direct | Guide TV | Films |
+| Live TV | TV guide | Movies |
 | --- | --- | --- |
-| ![Direct](docs/live.jpg) | ![Guide TV](docs/guide.jpg) | ![Films](docs/movies.jpg) |
+| ![Channel list with a live preview and upcoming programs](docs/live.png) | ![TV schedule by channel with controls for tonight and reminders](docs/guide.png) | ![Trending movies with ratings, category filters, and search](docs/movies.png) |
 
-<sub>Captures faites avec le serveur de démonstration : chaînes et titres sont inventés.</sub>
+## What you need
 
-## Lumen ne fournit aucun contenu
+Lumen plays content from your own Xtream Codes account. Use it only for content you have permission to watch. Lumen does not provide, sell, or recommend channels, playlists, or subscriptions.
 
-Lumen est un lecteur, comme VLC. Il ne contient, ne vend et ne recommande aucune chaîne, liste ou abonnement. Vous l’utilisez avec votre propre compte, pour des contenus auxquels vous avez légalement accès.
+## Installation
 
-## Installer
+Download the file for your device from the [latest release](https://github.com/iFabruce/lumen-tv/releases/latest).
 
-Tout est dans la [dernière version](https://github.com/iFabruce/lumen-tv/releases/latest) :
-
-| Appareil | Fichier |
+| Device | File |
 | --- | --- |
-| Windows 10 et 11 | `Lumen-Setup.exe` |
-| Android TV, Google TV, tablette, téléphone | `Lumen-TV.apk` |
-| Télécommande sur téléphone Android | `Lumen-Telecommande.apk` |
+| Windows 10 or 11 | `Lumen-Setup.exe` |
+| Android TV, Google TV, Android tablet or phone | `Lumen-TV.apk` |
+| Android phone as a TV remote | `Lumen-Telecommande.apk` |
 
-L’installateur Windows n’est pas signé : si Windows affiche un avertissement, choisissez « Informations complémentaires », puis « Exécuter quand même ».
+The Windows installer is unsigned. If Windows shows a warning, select **More info**, then **Run anyway**.
 
-## Ce que fait Lumen
+## Features
 
-- **Direct** : changement de chaîne rapide, reconnexion automatique, guide des programmes et rappels.
-- **Langue et sous-titres** : au choix en direct et dans les films, quand le fournisseur les envoie.
-- **Films et séries** : reprise au bon endroit, épisode suivant automatique, favoris, sorties récentes.
-- **Matchs** : retrouve les rediffusions dans les archives des chaînes de sport, si votre fournisseur les garde.
-- **Téléphone** : télécommande et commandes vocales pour la TV.
-- **Android** : lecture native, volume équilibré entre les voix et l’action.
-- **Vie privée** : pas de compte Lumen, pas de publicité, pas de statistiques. Vos identifiants restent sur votre appareil.
+- **Live TV** — Switch channels quickly, browse the program guide, and set reminders. Lumen reconnects automatically if the stream drops.
+- **Audio and subtitles** — Choose from the tracks your provider offers for live TV and movies.
+- **Movies and series** — Pick up where you left off, play the next episode automatically, save favorites, and browse new releases.
+- **Sports replays** — Find recent matches on sports channels that your provider archives.
+- **Phone remote** — Control your TV with buttons or voice commands from your phone.
+- **Android playback** — The native player balances quiet dialogue and loud action scenes.
+- **Privacy** — Your credentials stay on your device. Lumen requires no separate account and runs without ads or analytics.
 
-Le [guide complet](docs/GUIDE.md) détaille chaque fonction, les raccourcis et les limites connues.
+See the [user guide in French](docs/GUIDE.md) for detailed instructions, keyboard shortcuts, and known limitations.
 
-## Développer
+## Development
 
-Il faut [Node.js](https://nodejs.org) 22.12 ou plus.
+Install [Node.js](https://nodejs.org) 22.12 or later. Clone the repository and start the demo server to try Lumen without a subscription.
 
 ```bash
 git clone https://github.com/iFabruce/lumen-tv.git
 cd lumen-tv
 npm install
-npm run demo   # dans un premier terminal : faux serveur, aucun abonnement nécessaire
-npm run dev    # dans un second terminal : http://127.0.0.1:5173
+npm run demo
 ```
 
-Connectez-vous avec le serveur `http://127.0.0.1:8099`, utilisateur `demo`, mot de passe `demo`.
+In a second terminal, run `npm run dev` from the same directory. Open [Lumen](http://127.0.0.1:5173) and sign in with these demo credentials.
 
-| Commande | Résultat |
+| Field | Value |
 | --- | --- |
-| `npm run desktop` | Application Windows, sans l’installer |
-| `npm run exe` | Installateur Windows |
-| `npm run apk:debug` | APK de test, sans clé de signature |
-| `npm run logo` | Redessine toutes les versions du logo |
+| Hostname | `http://127.0.0.1:8099` |
+| Username | `demo` |
+| Password | `demo` |
 
-## Contribuer
+| Command | Purpose |
+| --- | --- |
+| `npm run desktop` | Run the Windows app without installing it |
+| `npm run exe` | Build the Windows installer |
+| `npm run apk:debug` | Build a test APK without a release signing key |
+| `npm run logo` | Regenerate all logo variants |
 
-Bugs, idées, traductions, code : tout est bienvenu. Commencez par [CONTRIBUTING.md](CONTRIBUTING.md). Pour une faille de sécurité, suivez [SECURITY.md](SECURITY.md).
+## Contributing
 
-## Licence
+We welcome bug reports, ideas, translations, and code contributions. Start with [CONTRIBUTING.md](CONTRIBUTING.md). To report a security issue, follow [SECURITY.md](SECURITY.md).
 
-[MIT](LICENSE). La police [Onest](https://github.com/simpals/onest) est sous [licence OFL](public/fonts/OFL.txt). Les autres bibliothèques gardent leur propre licence.
+## License
+
+Lumen uses the [MIT License](LICENSE). The [Onest](https://github.com/simpals/onest) typeface uses the [SIL Open Font License](public/fonts/OFL.txt). Other dependencies retain their respective licenses.
