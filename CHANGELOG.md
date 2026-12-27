@@ -2,6 +2,12 @@
 
 Ce fichier suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.8.0] - 2026-12-28
+
+### Ajouté
+- Lumen et la télécommande suivent la langue de chaque appareil au démarrage. L’interface s’affiche en français si l’appareil est en français et en anglais dans les autres cas.
+- La télécommande comprend aussi les commandes vocales en anglais.
+
 ## [1.7.0] - 2026-12-25
 
 ### Ajouté
