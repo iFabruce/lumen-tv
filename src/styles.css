@@ -2738,3 +2738,29 @@ html:not(.tv) .vgrid {
     transition-duration: 0.01ms !important;
   }
 }
+
+.source-tabs button { flex: 1; min-width: 0; white-space: normal; padding-inline: 6px; }
+.source-tabs { width: 100%; }
+.login-card .field input[type=file] { height: auto; padding: 10px; }
+
+.source-fields {
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.source-fields > p { margin-top: -8px; }
+.source-fields input { max-width: 100%; min-width: 0; }
+html:lang(ar) body, html:lang(hi) body { line-height: 1.55; letter-spacing: normal; }
+@media (min-width: 701px) {
+  :root[dir=rtl] .app { padding-left: 0; padding-right: var(--rail); }
+  :root[dir=rtl] .rail { left: auto; right: 0; }
+}
+:root[dir=rtl] :is(.rail-btn, .set-row, .field, .acc, .channel, .cat, .hero) { text-align: start; }
+:root[dir=rtl] :is(.guide, .timeline, .seek, .time, .progress, .volume, kbd, [type=range], [type=url], [type=password]) { direction: ltr; }
+:root[dir=rtl] :is(.guide-now, .epg-title, .guide-head) { direction: rtl; }
+:root[dir=rtl] :is(h1,h2,h3,b,p,button) { letter-spacing: normal; }

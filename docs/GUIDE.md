@@ -2,6 +2,16 @@
 
 Lecteur IPTV web pour les comptes Xtream Codes : direct avec guide des programmes (EPG), films et séries, tendances, matchs à revoir, reprise de lecture, favoris et profils multiples.
 
+## Sources et langues
+
+Dans **Ajouter un compte**, choisissez le type de source.
+
+- **Xtream Codes** permet d’utiliser le direct, le guide, les films et les séries du fournisseur. Un lien Xtream contenant les identifiants peut toujours remplir le formulaire.
+- **M3U / M3U8** accepte un fichier local (32 Mo maximum) ou une URL HTTP(S). Les liens des chaînes d’un fichier local doivent être absolus. Pour un flux HLS unique, utilisez son URL. Une liste distante est actualisée après six heures à la prochaine ouverture ou avec **Actualiser les listes**. En cas de panne, la dernière liste valide reste disponible. Les fichiers restent sur l’appareil où ils ont été importés.
+- **Stalker / Ministra** utilise l’adresse du portail et l’adresse MAC enregistrée par votre fournisseur. Les portails compatibles doivent autoriser ce type de connexion et renvoyer des liens HTTP(S). Si le portail demande d’autres identifiants, utilisez la source fournie par votre opérateur.
+
+Les profils M3U et Stalker ouvrent directement la liste des chaînes, avec leurs groupes, la recherche et les favoris. Les commandes vocales restent disponibles en français et en anglais. L’interface suit la langue de chaque appareil au démarrage et prend en charge le français, l’anglais, l’espagnol, le portugais, l’allemand, l’italien, le chinois simplifié, l’hindi et l’arabe.
+
 ## Démarrer
 
 ```powershell

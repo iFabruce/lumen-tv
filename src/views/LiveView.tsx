@@ -1,3 +1,6 @@
+import { Portal } from '../lib/portal';
+import { toast } from '../lib/toast';
+import { useRef } from 'react';
 import { locale, translate } from '../lib/i18n';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import type { EpgItem, LiveStream, Xtream } from '../lib/xtream';
@@ -61,9 +64,22 @@ export function LiveView({ api }: { api: Xtream }) {
   const selIndex = list.findIndex((s) => s.id === selId);
   const playing = playId != null ? byId.get(playId) : undefined;
 
-  const play = (s: LiveStream, from = list) => {
+  const selection = useRef(0);
+  useEffect(() => () => { selection.current++; }, []);
+  const play = async (s: LiveStream, from = list) => {
     setSelId(s.id);
     if (!isNative) return setPlayId(s.id);
+    if (api instanceof Portal) {
+      const ticket = ++selection.current;
+      try {
+        await api.prepare(s.id);
+        if (ticket !== selection.current) return;
+        from = [s];
+      } catch (error) {
+        if (ticket === selection.current) toast((error as Error).message, 'alert');
+        return;
+      }
+    }
     setLastId(String(s.id));
     playLiveNative(api, s, from, (id) => catName.get(id), (last) => {
       setSelId(last.id);
@@ -126,10 +142,19 @@ export function LiveView({ api }: { api: Xtream }) {
   });
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const sources = useMemo(() => (playing ? liveUrls(api, playing.id) : []), [api, playing, settings.liveFormat]);
+  const portal = api instanceof Portal ? api : undefined;
+  const link = useAsync(async () => {
+    if (!portal || !playing || isNative) return;
+    return { id: playing.id, url: await portal.prepare(playing.id) };
+  }, [portal, playing]);
+  const sources = useMemo(() => {
+    if (!playing) return [];
+    if (portal) return link.data?.id === playing.id ? [link.data.url] : [];
+    return liveUrls(api, playing.id);
+  }, [api, playing, settings.liveFormat, link.data, portal]);
   const selected = selId != null ? byId.get(selId) : undefined;
 
-  const heading = dq ? translate(`Résultats pour « ${dq} »`, `Results for “${dq}”`) : (catItems.find((c) => c.id === catId)?.label ?? translate('Chaînes', 'Channels'));
+  const heading = dq ? translate(`Résultats pour « ${dq} »`, "Results for “{0}”", dq) : (catItems.find((c) => c.id === catId)?.label ?? translate('Chaînes', 'Channels'));
   const loading = all.loading || cats.loading;
 
   return (
@@ -208,7 +233,11 @@ export function LiveView({ api }: { api: Xtream }) {
       ) : (
       <section className="stage">
         <div className="stage-player">
-          {playing ? (
+          {playing && portal && link.error ? (
+            <ErrorState message={link.error} onRetry={link.reload} />
+          ) : playing && !sources.length ? (
+            <div className="stage-empty" role="status">{translate('Chargement…', 'Loading…')}</div>
+          ) : playing ? (
             <Player
               sources={sources}
               live

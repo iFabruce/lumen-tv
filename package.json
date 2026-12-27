@@ -24,6 +24,8 @@
     "apk": "node scripts/build-apk.mjs",
     "publish-apk": "node scripts/publish.mjs",
     "desktop": "npm run build && electron .",
+    "linux": "npm run build && electron-builder --linux AppImage --publish never",
+    "mac": "npm run build && electron-builder --mac dmg --publish never",
     "exe": "npm run build && electron-builder --win --publish never",
     "logo": "electron scripts/logo.mjs",
     "apk:debug": "node scripts/build-apk.mjs --debug",
@@ -58,20 +60,16 @@
       "package.json",
       "!node_modules/**"
     ],
-    "electronLanguages": [
-      "fr",
-      "en-US"
-    ],
+    "electronLanguages": ["fr", "en-US", "es", "pt-BR", "pt-PT", "it", "de", "zh-CN", "ar", "hi"],
     "icon": "desktop/icon.png",
+    "linux": { "category": "AudioVideo", "artifactName": "Lumen-${version}-${arch}.${ext}" },
+    "mac": { "category": "public.app-category.entertainment", "artifactName": "Lumen-${version}-${arch}.${ext}" },
     "win": {
       "target": "nsis"
     },
     "nsis": {
       "artifactName": "Lumen-Setup.${ext}",
-      "installerLanguages": [
-        "fr_FR"
-      ],
-      "language": "1036"
+      "installerLanguages": ["en_US", "fr_FR", "es_ES", "pt_BR", "it_IT", "de_DE", "zh_CN", "ar_SA", "hi_IN"]
     }
   }
 }

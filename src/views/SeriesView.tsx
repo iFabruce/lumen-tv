@@ -90,7 +90,7 @@ export function SeriesView({ api }: { api: Xtream }) {
     if (r.query) focusSoon('.poster');
   });
 
-  const heading = dq ? translate(`Résultats pour « ${dq} »`, `Results for “${dq}”`) : (catItems.find((c) => c.id === catId)?.label ?? translate('Séries', 'Series'));
+  const heading = dq ? translate(`Résultats pour « ${dq} »`, "Results for “{0}”", dq) : (catItems.find((c) => c.id === catId)?.label ?? translate('Séries', 'Series'));
 
   return (
     <div className="library">
@@ -270,7 +270,7 @@ function ShowDetail({
 
   const current = i?.seasons.find((s) => s.num === season);
   const rating = i?.rating || show.rating;
-  const meta = [i?.release?.slice(0, 4) || show.year, i?.seasons.length ? `${i.seasons.length} ${translate("saison", "season")}${i.seasons.length > 1 ? 's' : ''}` : '', i?.genre || show.genre].filter(Boolean);
+  const meta = [i?.release?.slice(0, 4) || show.year, i?.seasons.length ? translate(`${i.seasons.length} saison${i.seasons.length > 1 ? "s" : ""}`, "Seasons: {0}", i.seasons.length) : '', i?.genre || show.genre].filter(Boolean);
 
   return (
     <Modal onClose={onClose} className="detail" label={show.name}>
@@ -339,7 +339,7 @@ function ShowDetail({
               return (
                 <button key={e.id} className={`ep ${e.id === lastEp ? 'last' : ''}`} onClick={() => onPlay(i, e, resumeAt(p))}>
                   <div className="ep-thumb">
-                    <Img src={e.image || i.backdrop || i.cover} alt={e.title || translate(`Épisode ${e.num}`, `Episode ${e.num}`)} />
+                    <Img src={e.image || i.backdrop || i.cover} alt={e.title || translate(`Épisode ${e.num}`, "Episode {0}", e.num)} />
                     <span className="ep-play">
                       <Icon name="play" size={18} />
                     </span>
@@ -352,7 +352,7 @@ function ShowDetail({
                   <div className="ep-text">
                     <div className="ep-title">
                       <span className="ep-num">{e.num}</span>
-                      <span className="truncate">{e.title || translate(`Épisode ${e.num}`, `Episode ${e.num}`)}</span>
+                      <span className="truncate">{e.title || translate(`Épisode ${e.num}`, "Episode {0}", e.num)}</span>
                       {ratio > 0.95 && <Icon name="check" size={15} className="ep-done" />}
                     </div>
                     {e.duration && <span className="muted small">{e.duration.replace(/^00:/, '')}</span>}

@@ -1,3 +1,4 @@
+import { clearCache } from '../lib/cache';
 import { locale, translate } from '../lib/i18n';
 import { useState } from 'react';
 import type { Xtream } from '../lib/xtream';
@@ -13,8 +14,8 @@ const UPDATE_TEXT: Record<UpdateState['state'], (u: UpdateState) => string> = {
   idle: () => translate('Vérifie si une nouvelle version existe.', 'Check for a new version.'),
   checking: () => translate('Recherche…', 'Checking…'),
   latest: () => translate('Vous avez la dernière version.', 'You have the latest version.'),
-  downloading: (u) => translate(`Téléchargement de la version ${u.version} : ${u.progress ?? 0} %`, `Downloading version ${u.version}: ${u.progress ?? 0}%`),
-  ready: (u) => translate(`La version ${u.version} est prête.${u.notes ? ' ' + u.notes : ''}`, `Version ${u.version} is ready.${u.notes ? ' ' + u.notes : ''}`),
+  downloading: (u) => translate(`Téléchargement de la version ${u.version} : ${u.progress ?? 0} %`, "Downloading version {0}: {1}%", u.version, u.progress ?? 0),
+  ready: (u) => translate(`La version ${u.version} est prête.${u.notes ? ' ' + u.notes : ''}`, "Version {0} is ready.{1}", u.version, u.notes ? ' ' + u.notes : ''),
   installing: () => translate('Installation. Lumen se ferme : rouvrez-la dans un instant.', 'Installing. Lumen will close. Reopen it in a moment.'),
   permission: () => translate('Autorisez Lumen à installer des applications, puis réessayez.', 'Allow Lumen to install apps, then try again.'),
   error: () => translate('Mise à jour impossible. Vérifiez la connexion Internet.', 'Update failed. Check your internet connection.'),
@@ -24,6 +25,7 @@ export function SettingsModal({ api, onClose }: { api: Xtream; onClose: () => vo
   const [settings, setSettings] = useStore(settingsStore);
   const [, setAccs] = useStore(accountsStore);
   const auth = useAsync(() => api.auth(), [api]);
+  const [refreshError, setRefreshError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [pairing, setPairing] = useState(false);
   const [forgotten, setForgotten] = useState(false);
@@ -47,24 +49,24 @@ export function SettingsModal({ api, onClose }: { api: Xtream; onClose: () => vo
           <div className="acc-text">
             <b>{api.acc.name}</b>
             <span>
-              {api.acc.username} · {new URL(api.acc.server).host}
+              {api.acc.source === 'portal' ? 'Stalker' : api.acc.source ? 'M3U' : api.acc.username} {api.acc.source !== 'file' && '· ' + new URL(api.acc.server).host}
             </span>
           </div>
         </div>
-        <div className="stats">
+        {!api.acc.source && <div className="stats">
           <div>
             <span>{translate('Statut', 'Status')}</span>
             <b className={u?.status === 'Active' ? 'ok' : ''}>{auth.loading ? '…' : u?.status === 'Active' ? translate('Actif', 'Active') : (u?.status ?? '—')}</b>
           </div>
           <div>
             <span>{translate('Expiration', 'Expires')}</span>
-            <b>{auth.loading ? '…' : exp ? `${exp.toLocaleDateString(locale)}${days != null && days >= 0 ? ` (${days} ${translate("j", days === 1 ? "day" : "days")})` : ''}` : translate('Illimitée', 'Unlimited')}</b>
+            <b>{auth.loading ? '…' : exp ? `${exp.toLocaleDateString(locale)}${days != null && days >= 0 ? ` (${days} ${days === 1 ? translate('j', 'day') : translate('j', 'days')})` : ''}` : translate('Illimitée', 'Unlimited')}</b>
           </div>
           <div>
             <span>{translate('Connexions', 'Connections')}</span>
             <b>{auth.loading ? '…' : `${u?.active_cons ?? 0} / ${u?.max_connections ?? '—'}`}</b>
           </div>
-        </div>
+        </div>}
       </section>
 
       {isNative && (
@@ -108,7 +110,7 @@ export function SettingsModal({ api, onClose }: { api: Xtream; onClose: () => vo
 
       <section className="set-section">
         <h3>{translate('Lecture', 'Play')}</h3>
-        <div className="set-row">
+        {!api.acc.source && <div className="set-row">
           <div>
             <b>{translate('Format des chaînes en direct', 'Live TV format')}</b>
             <p>{translate('MPEG-TS démarre plus vite et tient mieux la latence. HLS est plus tolérant aux réseaux instables. L’autre format sert de secours automatique.', 'MPEG-TS starts faster and keeps latency low. HLS handles unstable networks better. Lumen automatically switches formats if playback fails.')}</p>
@@ -120,7 +122,7 @@ export function SettingsModal({ api, onClose }: { api: Xtream; onClose: () => vo
               </button>
             ))}
           </div>
-        </div>
+        </div>}
         {isNative && (
           <div className="set-row">
             <div>
@@ -198,7 +200,7 @@ export function SettingsModal({ api, onClose }: { api: Xtream; onClose: () => vo
 
       <section className="set-section">
         <h3>{translate('Données', 'Data')}</h3>
-        <div className="set-row">
+        {api.acc.source !== 'file' && <div className="set-row">
           <div>
             <b>{translate('Actualiser les listes', 'Refresh lists')}</b>
             <p>{translate('Les chaînes, films et séries sont gardés 6 h en cache pour un démarrage instantané.', 'Lumen caches channels, movies and series for 6 hours so they load quickly.')}</p>
@@ -208,13 +210,19 @@ export function SettingsModal({ api, onClose }: { api: Xtream; onClose: () => vo
             disabled={refreshing}
             onClick={async () => {
               setRefreshing(true);
-              await api.refresh();
-              location.reload();
+              try {
+                await api.refresh();
+                location.reload();
+              } catch (error) {
+                setRefreshing(false);
+                setRefreshError((error as Error).message);
+              }
             }}
           >
             <Icon name="refresh" size={16} /> {translate('Actualiser', 'Refresh')}
           </button>
-        </div>
+        </div>}
+        {refreshError && <p role="alert">{refreshError}</p>}
       </section>
 
       <div className="set-footer">
@@ -225,7 +233,8 @@ export function SettingsModal({ api, onClose }: { api: Xtream; onClose: () => vo
           className="btn ghost danger"
           onClick={async () => {
             // Forget the account and every channel/film/series cached for it.
-            await api.refresh();
+            await clearCache(api.acc.id + ':');
+            if (api.acc.source) await clearCache('playlist:' + api.acc.id);
             setAccs((s) => ({ list: s.list.filter((a) => a.id !== api.acc.id), activeId: null }));
           }}
         >

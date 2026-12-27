@@ -223,7 +223,7 @@ export function GuideView({ api }: { api: Xtream }) {
           <h1>{cur?.title ?? (channel ? pretty(channel.name) : translate('Guide TV', 'TV guide'))}</h1>
           <p className="hero-meta">
             {cur && channel && <span>{pretty(channel.name)}</span>}
-            {cur && <span>{translate(`${dayLabel(cur.start)}, ${clock(cur.start)} à ${clock(cur.end)}`, `${dayLabel(cur.start)}, ${clock(cur.start)} to ${clock(cur.end)}`)}</span>}
+            {cur && <span>{translate(`${dayLabel(cur.start)}, ${clock(cur.start)} à ${clock(cur.end)}`, "{0}, {1} to {2}", dayLabel(cur.start), clock(cur.start), clock(cur.end))}</span>}
             {reminded && <span className="guide-do">{translate('Rappel activé', 'Reminder set')}</span>}
           </p>
           <p className="guide-desc">{cur?.desc}</p>
@@ -347,7 +347,7 @@ function RemindersSheet({ onClose }: { onClose: () => void }) {
                 <b>{r.title}</b>
                 <span>{`${r.channel}, ${whenLabel(r.start)}`}</span>
               </div>
-              <button className="btn" onClick={() => removeReminder(r.id)} aria-label={translate(`Retirer le rappel ${r.title}`, `Remove reminder for ${r.title}`)}>
+              <button className="btn" onClick={() => removeReminder(r.id)} aria-label={translate(`Retirer le rappel ${r.title}`, "Remove reminder for {0}", r.title)}>
                 {translate('Retirer', 'Remove')}
               </button>
             </li>

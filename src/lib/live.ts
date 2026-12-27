@@ -11,6 +11,7 @@ export const addRecent = (acc: string, id: number) =>
 /** Preferred format first, the other one as a fallback. */
 export function liveUrls(api: Xtream, id: number) {
   const ts = api.liveUrl(id, 'ts');
+  if (api.acc.source) return [ts];
   const hls = api.liveUrl(id, 'm3u8');
   return settingsStore.get().liveFormat === 'ts' ? [ts, hls] : [hls, ts];
 }

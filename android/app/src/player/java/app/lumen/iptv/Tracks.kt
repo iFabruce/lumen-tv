@@ -61,7 +61,7 @@ object TrackChoice {
     /** "Français   ·   Sous-titres : non" */
     fun summary(player: Player): String {
         fun now(type: Int) = groups(player, type).let { all -> all.indexOfFirst { it.isSelected }.takeIf { it >= 0 }?.let { names(all)[it] } }
-        val text = if (groups(player, C.TRACK_TYPE_TEXT).isEmpty()) null else tr("Sous-titres : ", "Subtitles: ") + (now(C.TRACK_TYPE_TEXT)?.lowercase(uiLocale) ?: tr("non", "off"))
+        val text = if (groups(player, C.TRACK_TYPE_TEXT).isEmpty()) null else labelText(R.string.lumen_subtitles) + (now(C.TRACK_TYPE_TEXT)?.lowercase(uiLocale) ?: labelText(R.string.lumen_off))
         return listOfNotNull(now(C.TRACK_TYPE_AUDIO), text).joinToString("     ·     ")
     }
 
@@ -75,15 +75,15 @@ object TrackChoice {
         val code = f.language.orEmpty()
         val language = when (code) {
             "", "und", "mis", "zxx" -> ""
-            "qaa", "mul" -> tr("Version originale", "Original audio")
-            "qad" -> tr("Audiodescription", "Audio description")
+            "qaa", "mul" -> labelText(R.string.lumen_original_audio)
+            "qad" -> labelText(R.string.lumen_audio_description)
             else -> Locale.forLanguageTag(code).getDisplayLanguage(uiLocale).replaceFirstChar { it.titlecase(uiLocale) }
         }
-        val main = language.ifEmpty { f.label ?: tr("Piste ${i + 1}", "Track ${i + 1}") }
+        val main = language.ifEmpty { f.label ?: labelText(R.string.lumen_track_0, i + 1) }
         val extra = when {
-            f.roleFlags and C.ROLE_FLAG_DESCRIBES_VIDEO != 0 -> tr("audiodescription", "audio description")
-            f.selectionFlags and C.SELECTION_FLAG_FORCED != 0 -> tr("forcés", "forced")
-            f.roleFlags and C.ROLE_FLAG_DESCRIBES_MUSIC_AND_SOUND != 0 -> tr("malentendants", "hearing impaired")
+            f.roleFlags and C.ROLE_FLAG_DESCRIBES_VIDEO != 0 -> labelText(R.string.lumen_audio_description)
+            f.selectionFlags and C.SELECTION_FLAG_FORCED != 0 -> labelText(R.string.lumen_forced)
+            f.roleFlags and C.ROLE_FLAG_DESCRIBES_MUSIC_AND_SOUND != 0 -> labelText(R.string.lumen_hearing_impaired)
             else -> f.label?.takeIf { it != main && it.length < 40 }
         }
         return if (extra == null) main else "$main ($extra)"
@@ -107,7 +107,7 @@ class TracksPanel(private val activity: Activity, private val root: FrameLayout)
             if (groups.isEmpty()) return
             list.addView(text(title, 14f, 0xFFCBC8DA.toInt()).apply { setPadding(dp(14), dp(if (all.isEmpty()) 2 else 16), dp(14), dp(6)) })
             fun row(name: String, on: Boolean, usable: Boolean, group: Tracks.Group?) {
-                val v = text(if (usable) name else tr("$name (non pris en charge)", "$name (unsupported)"), 18f, 0).apply {
+                val v = text(if (usable) name else labelText(R.string.lumen_0_unsupported, name), 18f, 0).apply {
                     setTextColor(activity.resources.getColorStateList(R.color.panel_button_text, null))
                     setBackgroundResource(R.drawable.panel_row)
                     setPadding(dp(14), dp(9), dp(18), dp(9))
@@ -118,7 +118,7 @@ class TracksPanel(private val activity: Activity, private val root: FrameLayout)
                     setCompoundDrawables(mark, null, null, null)
                     if (!on) setPadding(dp(44), dp(9), dp(18), dp(9))
                     isSelected = on
-                    contentDescription = if (on) tr("$name, choisi", "$name, selected") else name
+                    contentDescription = if (on) labelText(R.string.lumen_0_selected, name) else name
                     isFocusable = usable
                     isFocusableInTouchMode = usable
                     alpha = if (usable) 1f else 0.5f
@@ -130,11 +130,11 @@ class TracksPanel(private val activity: Activity, private val root: FrameLayout)
                 list.addView(v, LinearLayout.LayoutParams(-1, -2))
                 if (usable) all += v
             }
-            if (none) row(tr("Non", "Off"), groups.none { it.isSelected }, true, null)
+            if (none) row(labelText(R.string.lumen_off), groups.none { it.isSelected }, true, null)
             TrackChoice.names(groups).forEachIndexed { i, name -> row(name, groups[i].isSelected, groups[i].isSupported, groups[i]) }
         }
-        section(tr("Langue", "Audio language"), C.TRACK_TYPE_AUDIO, TrackChoice.groups(player, C.TRACK_TYPE_AUDIO), false)
-        section(tr("Sous-titres", "Subtitles"), C.TRACK_TYPE_TEXT, TrackChoice.groups(player, C.TRACK_TYPE_TEXT), true)
+        section(labelText(R.string.lumen_audio_language), C.TRACK_TYPE_AUDIO, TrackChoice.groups(player, C.TRACK_TYPE_AUDIO), false)
+        section(labelText(R.string.lumen_subtitles), C.TRACK_TYPE_TEXT, TrackChoice.groups(player, C.TRACK_TYPE_TEXT), true)
         if (all.isEmpty()) return
         rows = all
 

@@ -27,6 +27,7 @@ function openWindow() {
   win.webContents.on('will-navigate', (e) => {
     if (new URL(e.url).origin !== URL_APP) e.preventDefault();
   });
+  win.on('closed', () => { win = undefined; });
   win.loadURL(URL_APP);
 }
 
@@ -54,7 +55,12 @@ if (app.requestSingleInstanceLock()) {
     if (win.isMinimized()) win.restore();
     win.focus();
   });
-  app.on('window-all-closed', () => app.quit());
+  app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') app.quit();
+  });
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) openWindow();
+  });
   start();
 } else {
   app.quit();

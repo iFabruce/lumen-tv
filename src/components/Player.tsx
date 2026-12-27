@@ -262,7 +262,7 @@ export function Player({
       };
 
       try {
-        if (path.endsWith('.m3u8')) {
+        if (/\.m3u8?$/.test(path)) {
           const { default: Hls } = await import('hls.js');
           if (stale()) return;
           if (!Hls.isSupported()) {
@@ -344,13 +344,13 @@ export function Player({
                 return;
               }
               const code = (d.response as { code?: number } | undefined)?.code ?? 0;
-              fail(d.type === Hls.ErrorTypes.NETWORK_ERROR ? translate('Flux injoignable', 'Can’t reach the stream') : translate(`Erreur HLS (${d.details})`, `HLS error (${d.details})`), code >= 400 && code < 500);
+              fail(d.type === Hls.ErrorTypes.NETWORK_ERROR ? translate('Flux injoignable', 'Can’t reach the stream') : translate(`Erreur HLS (${d.details})`, "HLS error ({0})", d.details), code >= 400 && code < 500);
             });
             hls.loadSource(url);
             hls.attachMedia(video);
             engineRef.current = { destroy: () => hls.destroy() };
           }
-        } else if (path.endsWith('.ts')) {
+        } else if (path.endsWith('.ts') || (live && !/\.(mp4|webm|ogg|mp3|aac)$/.test(path))) {
           const { default: mpegts } = await import('mpegts.js');
           if (stale()) return;
           if (!mpegts.isSupported()) {
@@ -385,7 +385,7 @@ export function Player({
             control.current.showSub = showPictures;
             p.on(mpegts.Events.ERROR, (type: string, detail: string, info?: { code?: number }) => {
               const code = info?.code ?? 0;
-              fail(type === 'NetworkError' ? translate('Flux injoignable', 'Can’t reach the stream') : translate(`Erreur de flux (${detail || type})`, `Stream error (${detail || type})`), code >= 400 && code < 500);
+              fail(type === 'NetworkError' ? translate('Flux injoignable', 'Can’t reach the stream') : translate(`Erreur de flux (${detail || type})`, "Stream error ({0})", detail || type), code >= 400 && code < 500);
             });
             p.attachMediaElement(video);
             p.load();

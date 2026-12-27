@@ -203,7 +203,7 @@ export function useNowNext(api: Xtream, id: number) {
 function ChannelTile({ api, c, onFocus, onOpen }: { api: Xtream; c: LiveStream; onFocus: () => void; onOpen: () => void }) {
   const { now, cur } = useNowNext(api, c.id);
   return (
-    <button className="tile" onFocus={onFocus} onMouseEnter={onFocus} onClick={onOpen} aria-label={`${pretty(c.name)}${cur ? translate(`, en ce moment ${cur.title}`, `, now playing ${cur.title}`) : ''}`}>
+    <button className="tile" onFocus={onFocus} onMouseEnter={onFocus} onClick={onOpen} aria-label={`${pretty(c.name)}${cur ? translate(`, en ce moment ${cur.title}`, ", now playing {0}", cur.title) : ''}`}>
       <Img src={c.icon} alt={c.name} fit="contain" className="tile-logo" />
       <span className="tile-text">
         <b>{cur?.title ?? pretty(c.name)}</b>
@@ -253,7 +253,7 @@ function Hero({ api, item, category }: { api: Xtream; item: Item | null; categor
       if (item.kind === 'movie')
         api.movieInfo(item.m.id).then((i) => keep({ ...base, meta: [base.meta[0], i.release.slice(0, 4), i.duration.replace(/^00:/, ''), i.genre], text: i.plot, image: i.backdrop }), () => {});
       else if (item.kind === 'show')
-        api.showInfo(item.s.id).then((i) => keep({ ...base, meta: [base.meta[0], i.release.slice(0, 4) || base.meta[1], `${i.seasons.length} ${translate("saison", "season")}${i.seasons.length > 1 ? 's' : ''}`, i.genre], text: i.plot, image: i.backdrop }), () => {});
+        api.showInfo(item.s.id).then((i) => keep({ ...base, meta: [base.meta[0], i.release.slice(0, 4) || base.meta[1], translate(`${i.seasons.length} saison${i.seasons.length > 1 ? "s" : ""}`, "Seasons: {0}", i.seasons.length), i.genre], text: i.plot, image: i.backdrop }), () => {});
       else
         api.epg(item.c.id).then((l) => {
           const now = Date.now();
@@ -263,8 +263,8 @@ function Hero({ api, item, category }: { api: Xtream; item: Item | null; categor
             setData({
               ...base,
               title: cur.title,
-              meta: [pretty(item.c.name), translate(`${clock(cur.start)} à ${clock(cur.end)}`, `${clock(cur.start)} to ${clock(cur.end)}`), `${Math.max(1, Math.round((cur.end - now) / 60e3))} ${translate("min restantes", "min left")}`],
-              text: cur.desc || (next ? translate(`Ensuite à ${clock(next.start)} : ${next.title}`, `Up next at ${clock(next.start)}: ${next.title}`) : ''),
+              meta: [pretty(item.c.name), translate(`${clock(cur.start)} à ${clock(cur.end)}`, "{0} to {1}", clock(cur.start), clock(cur.end)), `${Math.max(1, Math.round((cur.end - now) / 60e3))} ${translate("min restantes", "min left")}`],
+              text: cur.desc || (next ? translate(`Ensuite à ${clock(next.start)} : ${next.title}`, "Up next at {0}: {1}", clock(next.start), next.title) : ''),
             });
         }, () => {});
     }, 260);

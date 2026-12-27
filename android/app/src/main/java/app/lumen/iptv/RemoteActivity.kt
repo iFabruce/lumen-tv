@@ -153,7 +153,7 @@ class RemoteActivity : Activity(), Updater.Page {
         .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
         .putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (french) "fr-FR" else "en-US")
         .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-        .putExtra(RecognizerIntent.EXTRA_PROMPT, tr("Dites par exemple « mets TF1 »", "Try saying “watch TF1”"))
+        .putExtra(RecognizerIntent.EXTRA_PROMPT, labelText(R.string.lumen_try_saying_watch_tf1))
 
     private fun startListening() {
         if (!SpeechRecognizer.isRecognitionAvailable(this)) return speechDialog()
@@ -216,7 +216,7 @@ class RemoteActivity : Activity(), Updater.Page {
     /** window.LumenRemote. Only the bundled remote page can be loaded, so only it can call this. */
     private inner class Api {
         @JavascriptInterface
-        fun deviceName(): String = Build.MODEL ?: tr("Téléphone", "Phone")
+        fun deviceName(): String = Build.MODEL ?: labelText(R.string.lumen_phone)
 
         /** This is the dedicated app, not the remote inside the player: nothing to go back to. */
         @JavascriptInterface

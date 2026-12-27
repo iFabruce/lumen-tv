@@ -31,7 +31,7 @@ export function dayLabel(ms: number) {
   if (d === 1) return hour < 5 ? translate('cette nuit', 'tonight') : translate('demain', 'tomorrow');
   return new Date(ms).toLocaleDateString(locale, { weekday: 'long' });
 }
-export const whenLabel = (ms: number) => translate(`${dayLabel(ms)} à ${clock(ms)}`, `${dayLabel(ms)} at ${clock(ms)}`);
+export const whenLabel = (ms: number) => translate(`${dayLabel(ms)} à ${clock(ms)}`, "{0} at {1}", dayLabel(ms), clock(ms));
 
 export function addReminder(r: Omit<Reminder, 'id'>) {
   const id = reminderId(r.ch, r.start);
@@ -49,7 +49,7 @@ export function toggleReminder(r: Omit<Reminder, 'id'>) {
   } else {
     addReminder(r);
     play('done');
-    toast(translate(`Rappel ajouté : ${r.title}, ${whenLabel(r.start)}`, `Reminder added: ${r.title}, ${whenLabel(r.start)}`), 'bell');
+    toast(translate(`Rappel ajouté : ${r.title}, ${whenLabel(r.start)}`, "Reminder added: {0}, {1}", r.title, whenLabel(r.start)), 'bell');
   }
 }
 

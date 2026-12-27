@@ -153,7 +153,7 @@ class PlayerActivity : Activity() {
         player.addAnalyticsListener(object : AnalyticsListener {
             override fun onAudioTrackInitialized(time: AnalyticsListener.EventTime, config: AudioSink.AudioTrackConfig) {
                 encoded = !Util.isEncodingLinearPcm(config.encoding)
-                if (soundAsked && encoded && leveler.mode != Leveler.Mode.OFF) notice(tr("Ce son Dolby ou DTS est décodé par la TV :\nLumen ne peut pas l’équilibrer", "Your TV decodes Dolby or DTS audio.\nLumen can’t balance it."))
+                if (soundAsked && encoded && leveler.mode != Leveler.Mode.OFF) notice(labelText(R.string.lumen_your_tv_decodes_dolby_or_dts_audio_nlumen_can_t_balanc))
                 soundAsked = false
             }
         })
@@ -179,7 +179,7 @@ class PlayerActivity : Activity() {
                 player.prepare()
             }
             player.playWhenReady = true
-            if (startAt > 0) notice(tr("Reprise à ", "Resuming at ") + Util.getStringForTime(StringBuilder(), Formatter(), startAt))
+            if (startAt > 0) notice(labelText(R.string.lumen_resuming_at) + Util.getStringForTime(StringBuilder(), Formatter(), startAt))
             handler.post(sample)
             view.requestFocus()
         }
@@ -243,7 +243,7 @@ class PlayerActivity : Activity() {
         when {
             !refused && retries < 2 -> { retries++; r.start(at) }
             alt < items[index].alts.size -> { alt++; retries = 0; r.start(at) }
-            else -> fail(tr("Rediffusion indisponible\nVotre fournisseur ne la propose plus. Retour pour quitter", "Replay unavailable\nYour provider no longer offers it. Press Back to exit."))
+            else -> fail(labelText(R.string.lumen_replay_unavailable_nyour_provider_no_longer_offers_it_))
         }
     }
 
@@ -310,7 +310,7 @@ class PlayerActivity : Activity() {
                         loader.show(true)
                         handler.postDelayed({ loadLive() }, 1000L * retries)
                     }
-                    else -> fail(tr("Chaîne indisponible\nOK pour réessayer, haut ou bas pour changer de chaîne", "Channel unavailable\nPress OK to retry or Up/Down to change channels"))
+                    else -> fail(labelText(R.string.lumen_channel_unavailable_npress_ok_to_retry_or_up_down_to_c))
                 }
             } else if (replay != null) {
                 replayError(refused)
@@ -319,7 +319,7 @@ class PlayerActivity : Activity() {
                 loader.show(true)
                 handler.postDelayed({ player.prepare() }, 700L * retries) // resumes at the same position
             } else {
-                fail(tr("Lecture impossible (${error.errorCodeName})\nRetour pour quitter", "Playback failed (${error.errorCodeName})\nPress Back to exit"))
+                fail(labelText(R.string.lumen_playback_failed_0_npress_back_to_exit, error.errorCodeName))
             }
         }
 
@@ -583,7 +583,7 @@ class PlayerActivity : Activity() {
         nowBar.visibility = if (end > start) View.VISIBLE else View.GONE
         if (end > start) nowBar.progress = ((System.currentTimeMillis() - start) * 1000 / (end - start)).toInt()
         nowTimes.text = listOfNotNull(
-            if (end > start) tr("encore ", "") + ((end - System.currentTimeMillis()) / 60_000).coerceAtLeast(1) + tr(" min", " min left") else null,
+            if (end > start) labelText(R.string.lumen_) + ((end - System.currentTimeMillis()) / 60_000).coerceAtLeast(1) + labelText(R.string.lumen_min_left) else null,
             if (next.isNotEmpty()) "${hour.format(Date(p.optLong("nextStart")))}  $next" else null,
         ).joinToString("     ·     ")
         nowBox.visibility = View.VISIBLE
@@ -637,7 +637,7 @@ class PlayerActivity : Activity() {
             bar.addView(soundButton, 0)
             tracksButton = ImageButton(this, null, 0, androidx.media3.ui.R.style.ExoStyledControls_Button_Bottom).apply {
                 setImageResource(R.drawable.ic_tracks)
-                contentDescription = tr("Langue et sous-titres", "Audio and subtitles")
+                contentDescription = labelText(R.string.lumen_audio_and_subtitles)
                 isFocusable = true
                 visibility = View.GONE
                 setOnClickListener { showTracksPanel() }

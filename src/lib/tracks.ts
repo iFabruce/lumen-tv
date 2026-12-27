@@ -46,7 +46,7 @@ function langName(code: string) {
 /** Names shown in the menu, numbered when two tracks would read the same. */
 export function labels(tracks: Track[]) {
   const base = tracks.map((t, i) => {
-    const name = langName(t.lang) || t.title || translate(`Piste ${i + 1}`, `Track ${i + 1}`);
+    const name = langName(t.lang) || t.title || translate(`Piste ${i + 1}`, "Track {0}", i + 1);
     const extra = t.described ? translate('audiodescription', 'audio description') : t.title && t.title !== name && t.title.length < 40 ? t.title : '';
     return extra ? `${name} (${extra})` : name;
   });
