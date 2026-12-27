@@ -1,6 +1,7 @@
 // What people watch at the moment, found again in the subscription's catalogue.
 // Two public charts, no key and nothing about the user sent: Apple's film chart
 // for France (French titles) and Cinemeta's popular films (TMDB numbers).
+import { translate } from './i18n';
 import { cached } from './cache';
 import { isSportCategory } from './replays';
 import { titleTokens } from './speech';
@@ -41,7 +42,7 @@ const cinemeta = async (): Promise<Hit[]> =>
 const chart = () =>
   cached('public:chart', H12, async () => {
     const lists = (await Promise.allSettled([apple(), cinemeta()])).flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
-    if (!lists.length) throw new Error('Tendances indisponibles');
+    if (!lists.length) throw new Error(translate('Tendances indisponibles', 'Trending titles unavailable'));
     const out: Hit[] = [];
     for (let i = 0; i < 100; i++) for (const l of lists) if (l[i]) out.push(l[i]);
     return out;

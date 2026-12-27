@@ -153,7 +153,7 @@ class PlayerActivity : Activity() {
         player.addAnalyticsListener(object : AnalyticsListener {
             override fun onAudioTrackInitialized(time: AnalyticsListener.EventTime, config: AudioSink.AudioTrackConfig) {
                 encoded = !Util.isEncodingLinearPcm(config.encoding)
-                if (soundAsked && encoded && leveler.mode != Leveler.Mode.OFF) notice("Ce son Dolby ou DTS est décodé par la TV :\nLumen ne peut pas l’équilibrer")
+                if (soundAsked && encoded && leveler.mode != Leveler.Mode.OFF) notice(tr("Ce son Dolby ou DTS est décodé par la TV :\nLumen ne peut pas l’équilibrer", "Your TV decodes Dolby or DTS audio.\nLumen can’t balance it."))
                 soundAsked = false
             }
         })
@@ -179,7 +179,7 @@ class PlayerActivity : Activity() {
                 player.prepare()
             }
             player.playWhenReady = true
-            if (startAt > 0) notice("Reprise à ${Util.getStringForTime(StringBuilder(), Formatter(), startAt)}")
+            if (startAt > 0) notice(tr("Reprise à ", "Resuming at ") + Util.getStringForTime(StringBuilder(), Formatter(), startAt))
             handler.post(sample)
             view.requestFocus()
         }
@@ -243,7 +243,7 @@ class PlayerActivity : Activity() {
         when {
             !refused && retries < 2 -> { retries++; r.start(at) }
             alt < items[index].alts.size -> { alt++; retries = 0; r.start(at) }
-            else -> fail("Rediffusion indisponible\nVotre fournisseur ne la propose plus. Retour pour quitter")
+            else -> fail(tr("Rediffusion indisponible\nVotre fournisseur ne la propose plus. Retour pour quitter", "Replay unavailable\nYour provider no longer offers it. Press Back to exit."))
         }
     }
 
@@ -310,7 +310,7 @@ class PlayerActivity : Activity() {
                         loader.show(true)
                         handler.postDelayed({ loadLive() }, 1000L * retries)
                     }
-                    else -> fail("Chaîne indisponible\nOK pour réessayer, haut ou bas pour changer de chaîne")
+                    else -> fail(tr("Chaîne indisponible\nOK pour réessayer, haut ou bas pour changer de chaîne", "Channel unavailable\nPress OK to retry or Up/Down to change channels"))
                 }
             } else if (replay != null) {
                 replayError(refused)
@@ -319,7 +319,7 @@ class PlayerActivity : Activity() {
                 loader.show(true)
                 handler.postDelayed({ player.prepare() }, 700L * retries) // resumes at the same position
             } else {
-                fail("Lecture impossible (${error.errorCodeName})\nRetour pour quitter")
+                fail(tr("Lecture impossible (${error.errorCodeName})\nRetour pour quitter", "Playback failed (${error.errorCodeName})\nPress Back to exit"))
             }
         }
 
@@ -577,13 +577,13 @@ class PlayerActivity : Activity() {
         val end = p.optLong("end")
         val next = p.optString("next")
         if (title.isEmpty() && next.isEmpty()) return
-        val hour = SimpleDateFormat("HH:mm", Locale.FRANCE)
+        val hour = SimpleDateFormat("HH:mm", uiLocale)
         nowTitle.text = title
         nowTitle.visibility = if (title.isEmpty()) View.GONE else View.VISIBLE
         nowBar.visibility = if (end > start) View.VISIBLE else View.GONE
         if (end > start) nowBar.progress = ((System.currentTimeMillis() - start) * 1000 / (end - start)).toInt()
         nowTimes.text = listOfNotNull(
-            if (end > start) "encore ${((end - System.currentTimeMillis()) / 60_000).coerceAtLeast(1)} min" else null,
+            if (end > start) tr("encore ", "") + ((end - System.currentTimeMillis()) / 60_000).coerceAtLeast(1) + tr(" min", " min left") else null,
             if (next.isNotEmpty()) "${hour.format(Date(p.optLong("nextStart")))}  $next" else null,
         ).joinToString("     ·     ")
         nowBox.visibility = View.VISIBLE
@@ -637,7 +637,7 @@ class PlayerActivity : Activity() {
             bar.addView(soundButton, 0)
             tracksButton = ImageButton(this, null, 0, androidx.media3.ui.R.style.ExoStyledControls_Button_Bottom).apply {
                 setImageResource(R.drawable.ic_tracks)
-                contentDescription = "Langue et sous-titres"
+                contentDescription = tr("Langue et sous-titres", "Audio and subtitles")
                 isFocusable = true
                 visibility = View.GONE
                 setOnClickListener { showTracksPanel() }

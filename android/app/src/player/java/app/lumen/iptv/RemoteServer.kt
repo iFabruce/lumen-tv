@@ -252,31 +252,31 @@ object RemoteServer {
 
     private fun route(input: InputStream): Reply {
         val start = line(input).split(' ')
-        if (start.size < 3) return error(400, "Requête invalide")
+        if (start.size < 3) return error(400, tr("Requête invalide", "Invalid request"))
         val headers = HashMap<String, String>()
         while (true) {
             val l = line(input)
             if (l.isEmpty()) break
-            if (headers.size > 60) return error(400, "Requête invalide")
+            if (headers.size > 60) return error(400, tr("Requête invalide", "Invalid request"))
             headers[l.substringBefore(':').trim().lowercase()] = l.substringAfter(':', "").trim()
         }
         // Reached by IP address only: blocks DNS rebinding from a web page.
-        if (!Regex("[0-9.]+(:\\d+)?").matches(headers["host"].orEmpty())) return error(403, "Refusé")
+        if (!Regex("[0-9.]+(:\\d+)?").matches(headers["host"].orEmpty())) return error(403, tr("Refusé", "Forbidden"))
 
         val path = start[1].substringBefore('?')
         if (start[0] == "GET") {
             // The TV hands the remote app to the phone: nothing to look for elsewhere.
             if (path == "/Lumen-Telecommande.apk") {
-                val apk = try { app.assets.open("telecommande.apk").use { it.readBytes() } } catch (_: IOException) { return error(404, "Introuvable") }
+                val apk = try { app.assets.open("telecommande.apk").use { it.readBytes() } } catch (_: IOException) { return error(404, tr("Introuvable", "Not found")) }
                 return Reply(200, "application/vnd.android.package-archive", apk)
             }
-            val (file, type) = FILES[path] ?: return error(404, "Introuvable")
+            val (file, type) = FILES[path] ?: return error(404, tr("Introuvable", "Not found"))
             return Reply(200, type, app.assets.open("www/$file").use { it.readBytes() })
         }
-        if (start[0] != "POST") return error(405, "Refusé")
+        if (start[0] != "POST") return error(405, tr("Refusé", "Forbidden"))
 
         val length = headers["content-length"]?.toIntOrNull() ?: 0
-        if (length !in 0..MAX_BODY) return error(413, "Trop long")
+        if (length !in 0..MAX_BODY) return error(413, tr("Trop long", "Request too large"))
         val bytes = ByteArray(length)
         var read = 0
         while (read < length) {
@@ -284,14 +284,14 @@ object RemoteServer {
             if (n < 0) throw IOException("closed")
             read += n
         }
-        val body = try { JSONObject(String(bytes)) } catch (_: Exception) { return error(400, "Requête invalide") }
+        val body = try { JSONObject(String(bytes)) } catch (_: Exception) { return error(400, tr("Requête invalide", "Invalid request")) }
 
         if (path == "/pair") {
-            val token = pair(body.optString("code"), body.optString("name").ifBlank { "Téléphone" })
-                ?: return error(403, "Code incorrect ou expiré. Vérifiez le code affiché sur la TV.")
+            val token = pair(body.optString("code"), body.optString("name").ifBlank { tr("Téléphone", "Phone") })
+                ?: return error(403, tr("Code incorrect ou expiré. Vérifiez le code affiché sur la TV.", "Invalid or expired code. Check the code on your TV."))
             return json(200, JSONObject().put("ok", true).put("token", token).put("name", tvName()))
         }
-        if (!authorized(headers)) return error(401, "Téléphone non associé")
+        if (!authorized(headers)) return error(401, tr("Téléphone non associé", "Phone not paired"))
         return when (path) {
             "/ping" -> json(200, JSONObject().put("ok", true).put("name", tvName()))
             "/key" -> {
@@ -304,7 +304,7 @@ object RemoteServer {
             "/forget" -> page("lumenForget", JSONObject.quote(body.optString("id").take(60)))
             "/guide" -> page("lumenOpen", "'guide'")
             "/voice" -> voice(body.optString("text").trim().take(200))
-            else -> error(404, "Introuvable")
+            else -> error(404, tr("Introuvable", "Not found"))
         }
     }
 
@@ -318,7 +318,7 @@ object RemoteServer {
 
     /** The page understands the phrase (src/lib/voice.ts) and answers through reply(). */
     private fun voice(text: String): Reply {
-        if (text.isEmpty()) return error(400, "Je n’ai rien entendu")
+        if (text.isEmpty()) return error(400, tr("Je n’ai rien entendu", "I didn’t hear anything"))
         val id = java.util.UUID.randomUUID().toString()
         val answer = LinkedBlockingQueue<String>()
         replies[id] = answer
@@ -327,7 +327,7 @@ object RemoteServer {
         }
         return try {
             answer.poll(20, TimeUnit.SECONDS)?.let { Reply(200, "application/json", it.toByteArray()) }
-                ?: error(504, "La TV met trop de temps à répondre")
+                ?: error(504, tr("La TV met trop de temps à répondre", "TV response timed out"))
         } finally {
             replies.remove(id)
         }

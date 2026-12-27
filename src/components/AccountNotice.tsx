@@ -1,3 +1,4 @@
+import { translate } from '../lib/i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { accountsStore, useStore } from '../lib/storage';
 import type { Xtream } from '../lib/xtream';
@@ -35,10 +36,10 @@ export function AccountNotice({ api }: { api: Xtream }) {
             setBusy(false);
           }}
         >
-          {busy ? <Mark size={20} loading /> : null} Réessayer
+          {busy ? <Mark size={20} loading /> : null} {translate('Réessayer', 'Retry')}
         </button>
         <button className="btn ghost" onClick={() => setAccs((s) => ({ ...s, activeId: null }))}>
-          Changer de compte
+          {translate('Changer de compte', 'Switch account')}
         </button>
       </div>
     </Modal>

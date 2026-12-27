@@ -1,3 +1,4 @@
+import { locale, translate } from '../lib/i18n';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import type { Episode, Show, ShowInfo, Xtream } from '../lib/xtream';
 import { matcher, norm, useAsync, pretty } from '../lib/hooks';
@@ -62,9 +63,9 @@ export function SeriesView({ api }: { api: Xtream }) {
       if (resumes[`${accId}|${s.id}`]) resume++;
     }
     return [
-      { id: ALL, label: 'Toutes les séries', count: shows.length, icon: 'grid' },
-      { id: RESUME, label: 'En cours', count: resume, icon: 'clock' },
-      { id: FAV, label: 'Favoris', count: fav, icon: 'star' },
+      { id: ALL, label: translate('Toutes les séries', 'All series'), count: shows.length, icon: 'grid' },
+      { id: RESUME, label: translate('En cours', 'In progress'), count: resume, icon: 'clock' },
+      { id: FAV, label: translate('Favoris', 'Favorites'), count: fav, icon: 'star' },
       ...(cats.data ?? []).filter((c) => counts.get(c.id)).map((c) => ({ id: c.id, label: c.name, count: counts.get(c.id) })),
     ];
   }, [shows, cats.data, favs, resumes, accId]);
@@ -89,19 +90,19 @@ export function SeriesView({ api }: { api: Xtream }) {
     if (r.query) focusSoon('.poster');
   });
 
-  const heading = dq ? `Résultats pour « ${dq} »` : (catItems.find((c) => c.id === catId)?.label ?? 'Séries');
+  const heading = dq ? translate(`Résultats pour « ${dq} »`, `Results for “${dq}”`) : (catItems.find((c) => c.id === catId)?.label ?? translate('Séries', 'Series'));
 
   return (
     <div className="library">
-      <CategoryPanel title="Séries" items={catItems} active={dq ? '' : catId} loading={cats.loading || all.loading} onSelect={(id) => (setQ(''), setCatId(id))} />
+      <CategoryPanel title={translate("Séries", 'Series')} items={catItems} active={dq ? '' : catId} loading={cats.loading || all.loading} onSelect={(id) => (setQ(''), setCatId(id))} />
       <section className="lib-main">
         <header className="lib-top">
           <div>
             <h2 className="truncate">{heading}</h2>
-            <span className="muted">{list.length.toLocaleString('fr-FR')} séries</span>
+            <span className="muted">{list.length.toLocaleString(locale)} {translate('séries', 'series')}</span>
           </div>
           <div className="lib-actions">
-            <SearchBox value={q} onChange={setQ} placeholder="Rechercher une série" />
+            <SearchBox value={q} onChange={setQ} placeholder={translate("Rechercher une série", 'Search series')} />
             {catId !== RESUME && <SortSelect value={sort} onChange={setSort} />}
           </div>
         </header>
@@ -114,7 +115,7 @@ export function SeriesView({ api }: { api: Xtream }) {
             ))}
           </div>
         ) : list.length === 0 ? (
-          <Empty icon={catId === FAV ? 'star' : catId === RESUME ? 'clock' : 'search'} title="Rien à afficher ici" />
+          <Empty icon={catId === FAV ? 'star' : catId === RESUME ? 'clock' : 'search'} title={translate("Rien à afficher ici", 'Nothing to show here')} />
         ) : (
           <VirtualGrid
             key={dq + '|' + catId + '|' + sort}
@@ -269,7 +270,7 @@ function ShowDetail({
 
   const current = i?.seasons.find((s) => s.num === season);
   const rating = i?.rating || show.rating;
-  const meta = [i?.release?.slice(0, 4) || show.year, i?.seasons.length ? `${i.seasons.length} saison${i.seasons.length > 1 ? 's' : ''}` : '', i?.genre || show.genre].filter(Boolean);
+  const meta = [i?.release?.slice(0, 4) || show.year, i?.seasons.length ? `${i.seasons.length} ${translate("saison", "season")}${i.seasons.length > 1 ? 's' : ''}` : '', i?.genre || show.genre].filter(Boolean);
 
   return (
     <Modal onClose={onClose} className="detail" label={show.name}>
@@ -299,13 +300,13 @@ function ShowDetail({
                 onClick={() => (resumeEp ? onPlay(i, resumeEp.ep, resumeEp.at) : onPlay(i, i.seasons[0].episodes[0], 0))}
               >
                 <Icon name="play" size={18} />
-                {resumeEp ? `${resumeEp.at ? 'Reprendre' : 'Lire'} ${epLabel(resumeEp.ep)}` : 'Lire S01 · E01'}
+                {resumeEp ? `${resumeEp.at ? translate('Reprendre', 'Continue watching') : translate('Lire', 'Play')} ${epLabel(resumeEp.ep)}` : translate('Lire S01 · E01', 'Play S01 · E01')}
               </button>
             )}
             <FavButton on={fav} onToggle={onFav} className="lg" />
             {lastEp && (
               <button className="btn ghost" onClick={() => onForget(lastEp)}>
-                Retirer de « Reprendre »
+                {translate('Retirer de « Reprendre »', 'Remove from Continue watching')}
               </button>
             )}
           </div>
@@ -327,7 +328,7 @@ function ShowDetail({
           <div className="season-tabs">
             {i.seasons.map((s) => (
               <button key={s.num} className={`chip ${s.num === season ? 'active' : ''}`} onClick={() => setSeason(s.num)}>
-                Saison {s.num}
+                {translate('Saison', 'Season')} {s.num}
               </button>
             ))}
           </div>
@@ -338,7 +339,7 @@ function ShowDetail({
               return (
                 <button key={e.id} className={`ep ${e.id === lastEp ? 'last' : ''}`} onClick={() => onPlay(i, e, resumeAt(p))}>
                   <div className="ep-thumb">
-                    <Img src={e.image || i.backdrop || i.cover} alt={e.title || `Épisode ${e.num}`} />
+                    <Img src={e.image || i.backdrop || i.cover} alt={e.title || translate(`Épisode ${e.num}`, `Episode ${e.num}`)} />
                     <span className="ep-play">
                       <Icon name="play" size={18} />
                     </span>
@@ -351,7 +352,7 @@ function ShowDetail({
                   <div className="ep-text">
                     <div className="ep-title">
                       <span className="ep-num">{e.num}</span>
-                      <span className="truncate">{e.title || `Épisode ${e.num}`}</span>
+                      <span className="truncate">{e.title || translate(`Épisode ${e.num}`, `Episode ${e.num}`)}</span>
                       {ratio > 0.95 && <Icon name="check" size={15} className="ep-done" />}
                     </div>
                     {e.duration && <span className="muted small">{e.duration.replace(/^00:/, '')}</span>}

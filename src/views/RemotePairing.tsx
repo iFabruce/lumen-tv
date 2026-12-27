@@ -1,3 +1,4 @@
+import { translate } from '../lib/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import { bridge } from '../lib/native';
@@ -41,52 +42,52 @@ export function RemotePairing({ onClose }: { onClose: () => void }) {
   }, [info, url]);
 
   return (
-    <Modal onClose={onClose} className="pairing" label="Connecter un téléphone">
-      <h2>Connecter un téléphone</h2>
+    <Modal onClose={onClose} className="pairing" label={translate("Connecter un téléphone", 'Pair a phone')}>
+      <h2>{translate('Connecter un téléphone', 'Pair a phone')}</h2>
       {state === 'paired' ? (
         <div className="pairing-done">
           <Icon name="check" size={40} />
-          <p>Téléphone connecté. Il sert maintenant de télécommande.</p>
+          <p>{translate('Téléphone connecté. Il sert maintenant de télécommande.', 'Phone paired. You can now use it as a remote.')}</p>
           <button className="btn primary" data-autofocus="" onClick={onClose}>
-            Terminé
+            {translate('Terminé', 'Done')}
           </button>
         </div>
       ) : state === 'blocked' ? (
         <div className="pairing-done">
-          <p>Trop de codes incorrects.</p>
+          <p>{translate('Trop de codes incorrects.', 'Too many incorrect codes.')}</p>
           <button className="btn primary" data-autofocus="" onClick={() => setRound((r) => r + 1)}>
-            Nouveau code
+            {translate('Nouveau code', 'New code')}
           </button>
         </div>
       ) : !info ? null : !qr ? (
         <div className="pairing-done">
-          <p>La TV n’est pas connectée au réseau de la maison.</p>
+          <p>{translate('La TV n’est pas connectée au réseau de la maison.', 'Your TV isn’t connected to your home network.')}</p>
           <button className="btn primary" data-autofocus="" onClick={() => setRound((r) => r + 1)}>
-            Réessayer
+            {translate('Réessayer', 'Retry')}
           </button>
         </div>
       ) : (
         <div className="pairing-body">
-          <svg className="pairing-qr" viewBox={`0 0 ${qr.size} ${qr.size}`} shapeRendering="crispEdges" role="img" aria-label="QR code de connexion">
+          <svg className="pairing-qr" viewBox={`0 0 ${qr.size} ${qr.size}`} shapeRendering="crispEdges" role="img" aria-label={translate("QR code de connexion", 'Pairing QR code')}>
             <rect width={qr.size} height={qr.size} fill="#fff" />
             <path d={qr.d} fill="#000" />
           </svg>
           <div>
             <p>
-              Le téléphone doit être sur le <b>même Wi-Fi</b> que la TV.
+              {translate('Le téléphone doit être sur le', 'Connect your phone to the')} <b>{translate('même Wi-Fi', 'same Wi-Fi')}</b> {translate('que la TV.', 'as your TV.')}
             </p>
             <ol>
               <li>
-                <b>Scannez le QR code</b> avec l’appareil photo du téléphone.
+                <b>{translate('Scannez le QR code', 'Scan the QR code')}</b> {translate('avec l’appareil photo du téléphone.', 'with your phone’s camera.')}
               </li>
               <li>
-                <b>Sur Android</b>, la page propose d’installer l’app <b>Lumen Télécommande</b>, avec le micro. Déjà installée ? Ouvrez-la et entrez ce code.
+                <b>{translate('Sur Android', 'On Android')}</b>{translate(', la page propose d’installer l’app', ', you’ll be prompted to install')} <b>{translate('Lumen Télécommande', 'Lumen Remote')}</b>{translate(', avec le micro. Déjà installée ? Ouvrez-la et entrez ce code.', ' for voice control. Already installed? Open it and enter this code.')}
               </li>
             </ol>
             <div className="pairing-code">{info.code.replace(/(...)/, '$1 ')}</div>
             <p className="muted">{url}</p>
             <button className="btn" data-autofocus="" onClick={onClose}>
-              Fermer
+              {translate('Fermer', 'Close')}
             </button>
           </div>
         </div>

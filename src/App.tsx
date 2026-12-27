@@ -1,3 +1,4 @@
+import { translate } from './lib/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { Xtream } from './lib/xtream';
 import { accountsStore, useStore, useUi } from './lib/storage';
@@ -21,12 +22,12 @@ import { bridge, isNative, isTv } from './lib/native';
 import { enterPage } from './lib/tv';
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
-  { id: 'home', label: 'Accueil', icon: 'home' },
-  { id: 'live', label: 'Direct', icon: 'tv' },
-  { id: 'guide', label: 'Guide TV', icon: 'guide' },
-  { id: 'sport', label: 'Matchs', icon: 'ball' },
-  { id: 'movies', label: 'Films', icon: 'film' },
-  { id: 'series', label: 'Séries', icon: 'layers' },
+  { id: 'home', label: translate('Accueil', 'Home'), icon: 'home' },
+  { id: 'live', label: translate('Direct', 'Live TV'), icon: 'tv' },
+  { id: 'guide', label: translate('Guide TV', 'TV guide'), icon: 'guide' },
+  { id: 'sport', label: translate('Matchs', 'Sports'), icon: 'ball' },
+  { id: 'movies', label: translate('Films', 'Movies'), icon: 'film' },
+  { id: 'series', label: translate('Séries', 'Series'), icon: 'layers' },
 ];
 
 export default function App() {
@@ -73,7 +74,7 @@ function Shell({ api }: { api: Xtream }) {
 
   return (
     <div className="app">
-      <nav className="rail" aria-label="Menu principal">
+      <nav className="rail" aria-label={translate("Menu principal", 'Main menu')}>
         <div className="rail-brand">
           <Mark size={30} />
           <span>lumen</span>
@@ -94,20 +95,20 @@ function Shell({ api }: { api: Xtream }) {
           ))}
         </div>
         {update.state === 'ready' && (
-          <button className="rail-btn update" aria-label="Mettre à jour" onClick={() => bridge!.installUpdate()}>
+          <button className="rail-btn update" aria-label={translate("Mettre à jour", 'Update')} onClick={() => bridge!.installUpdate()}>
             <Icon name="download" size={22} />
-            <span>Mettre à jour</span>
+            <span>{translate('Mettre à jour', 'Update')}</span>
           </button>
         )}
         {isNative && (
-          <button className="rail-btn phone" aria-label={isTv ? 'Connecter un téléphone' : 'Télécommande TV'} onClick={() => (isTv ? setPairing(true) : bridge!.openRemote())}>
+          <button className="rail-btn phone" aria-label={isTv ? translate('Connecter un téléphone', 'Pair a phone') : translate('Télécommande TV', 'TV remote')} onClick={() => (isTv ? setPairing(true) : bridge!.openRemote())}>
             <Icon name="phone" size={22} />
-            <span>{isTv ? 'Téléphone' : 'Télécommande'}</span>
+            <span>{isTv ? translate('Téléphone', 'Phone') : translate('Télécommande', 'Remote')}</span>
           </button>
         )}
-        <button className="rail-btn" aria-label="Réglages" onClick={() => setSettings(true)}>
+        <button className="rail-btn" aria-label={translate("Réglages", 'Settings')} onClick={() => setSettings(true)}>
           <Icon name="settings" size={22} />
-          <span>Réglages</span>
+          <span>{translate('Réglages', 'Settings')}</span>
         </button>
       </nav>
       <main className="main" key={tab}>

@@ -1,3 +1,4 @@
+import { translate } from '../lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { bridge } from '../lib/native';
 import { useStore } from '../lib/storage';
@@ -34,21 +35,21 @@ export function UpdatePrompt() {
   // The key pressed as the dialog appeared was not meant for it.
   const meant = (run: () => void) => () => Date.now() - opened.current > 700 && run();
   return (
-    <Modal onClose={close} className="update-prompt" label="Mise à jour">
+    <Modal onClose={close} className="update-prompt" label={translate("Mise à jour", 'Update')}>
       <Icon name="download" size={30} />
-      <h2>Lumen {u.version} est prête</h2>
+      <h2>Lumen {u.version} {translate('est prête', 'is ready')}</h2>
       {u.state === 'permission' ? (
-        <p>Autorisez Lumen à installer des applications (une seule fois), puis revenez ici.</p>
+        <p>{translate('Autorisez Lumen à installer des applications (une seule fois), puis revenez ici.', 'Allow Lumen to install apps once, then come back here.')}</p>
       ) : (
-        <p>{u.notes || 'Une nouvelle version est déjà téléchargée.'}</p>
+        <p>{u.notes || translate('Une nouvelle version est déjà téléchargée.', 'A new version has been downloaded.')}</p>
       )}
-      <p className="muted">Vos comptes, favoris et reprises sont conservés.</p>
+      <p className="muted">{translate('Vos comptes, favoris et reprises sont conservés.', 'Your accounts, favorites and playback progress will be saved.')}</p>
       <div className="update-actions">
         <button className="btn primary" data-autofocus="" disabled={u.state === 'installing'} onClick={meant(() => bridge!.installUpdate())}>
-          {u.state === 'installing' ? 'Installation…' : 'Mettre à jour'}
+          {u.state === 'installing' ? translate('Installation…', 'Installing…') : translate('Mettre à jour', 'Update')}
         </button>
         <button className="btn ghost" disabled={u.state === 'installing'} onClick={meant(close)}>
-          Plus tard
+          {translate('Plus tard', 'Later')}
         </button>
       </div>
     </Modal>

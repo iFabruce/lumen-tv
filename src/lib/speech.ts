@@ -1,4 +1,4 @@
-// Understanding of French phrases: pure functions, no access to the catalogue.
+// Understanding of French and English phrases: pure functions, no access to the catalogue.
 import { norm } from './hooks';
 import type { Leveling } from './native';
 
@@ -132,10 +132,55 @@ const GUIDE = /^(?:(?:ouvre|affiche|montre|montre moi|mets|va sur|voir) )?(?:le 
 const ASK = /^(?:qu est ce qu il y a|qu est ce qui passe|qu est ce qu on regarde|il y a quoi|y a quoi|qu y a t il|que passe t il|quoi|c est quoi|on passe quoi|il passe quoi)(?: (?:a la tele|a la television|comme programme|le programme))?(?: (?:sur|de) (?:la chaine )?(.+))?$/;
 const REMIND = /^(?:rappelle|rappeler|rappel|previens|avertis|(?:mets|ajoute|programme|cree) un rappel)(?: moi)?(?: (?:pour|de regarder|de voir|quand il y a|quand commence|quand))? (.+)$/;
 
+// Match whole commands so a title containing a command stays searchable.
+const englishKeys: Record<string, string> = {
+  play: 'play', resume: 'play', pause: 'pause', stop: 'stop', back: 'back', restart: 'restart',
+  next: 'next', previous: 'prev', mute: 'muteon', unmute: 'muteoff', ok: 'ok',
+  up: 'up', down: 'down', left: 'left', right: 'right',
+};
+
+function englishCommand(full: string): Intent | null {
+  const phrase = full.replace(/^please /, '').replace(/ please$/, '');
+  const key = phrase.replace(/^(next|previous) (channel|episode)$/, '$1');
+  if (Object.hasOwn(englishKeys, key)) return { type: 'key', key: englishKeys[key], say: phrase };
+  const volume = /^(?:set )?(?:the )?volume (?:to )?(\d{1,3})(?: percent)?$/.exec(phrase);
+  if (volume) return { type: 'volume', set: Number(volume[1]) };
+  const change = /^(?:turn (?:the )?volume |volume )(up|down)(?: by (\d+))?$/.exec(phrase);
+  if (change) return { type: 'volume', by: (change[1] === 'up' ? 1 : -1) * Number(change[2] ?? 10) };
+  const guide = /^(?:what s on|what is on|open guide|tv guide)( tonight)?(?: on (.+))?$/.exec(phrase);
+  if (guide) return { type: 'guide', tonight: !!guide[1], channel: guide[2] };
+  if (/^(show |list )?(my )?reminders$/.test(phrase)) return { type: 'reminders' };
+  const reminder = /^remind me (?:about |to watch )?(.+)$/.exec(phrase);
+  if (reminder) {
+    const time = / at (\d{1,2})(?: (\d{2}))? ?(am|pm)?$/.exec(reminder[1]);
+    let what = reminder[1];
+    let at: number | undefined;
+    if (time) {
+      const h = Number(time[1]), m = Number(time[2] ?? 0);
+      if (m >= 60 || h >= 24 || (time[3] && (h < 1 || h > 12))) return null;
+      at = (time[3] ? h % 12 + (time[3] === 'pm' ? 12 : 0) : h) * 60 + m;
+      what = what.slice(0, time.index);
+    }
+    const [title, channel] = what.split(' on ');
+    return { type: 'remind', what: title, channel, at };
+  }
+  const replay = /^replay (?:the )?(.+?)(?: match)?$/.exec(phrase);
+  if (replay) return { type: 'replay', query: replay[1] };
+  const command = /^(watch|play|find|search for|open|go to|channel) (.+)$/.exec(phrase);
+  if (!command) return null;
+  const query = command[2];
+  const tabs: Record<string, Tab> = { home: 'home', 'live tv': 'live', movies: 'movies', series: 'series', sports: 'sport', guide: 'guide' };
+  if (Object.hasOwn(tabs, query)) return { type: 'tab', tab: tabs[query] };
+  if (/^\d+$/.test(query)) return { type: 'number', num: Number(query) };
+  return { type: 'find', kind: command[1] === 'channel' ? 'live' : 'any', query, search: ['find', 'search for'].includes(command[1]) };
+}
+
 export function parse(text: string): Intent | null {
   let full = norm(text).replace(/ (s il te plait|s il vous plait|stp|svp|merci)$/, '');
   if (!full) return null;
   full = full.replace(POLITE, '');
+  const english = englishCommand(full);
+  if (english) return english;
   const even = leveling(full);
   if (even) return { type: 'leveling', mode: even };
   for (const [re, key, say] of KEYS) if (re.test(full)) return { type: 'key', key, say };

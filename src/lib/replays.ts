@@ -1,3 +1,4 @@
+import { translate } from './i18n';
 // Matches that can be watched again, gathered from every sports channel the
 // server keeps in archive (catch-up). Reading a programme title is guesswork:
 // each provider writes "Football : Ligue 1 - PSG / OM" in its own way.
@@ -148,7 +149,7 @@ export function useReplays(api: Xtream, turn: number) {
         if (!alive || (!last && Date.now() - shown < 400)) return;
         shown = Date.now();
         const lost = last && failed > 0 && failed === done;
-        setState({ matches: group(found), done, total: channels.length, loading: !last, error: lost ? 'Le serveur ne répond pas' : undefined });
+        setState({ matches: group(found), done, total: channels.length, loading: !last, error: lost ? translate('Le serveur ne répond pas', 'Server isn’t responding') : undefined });
       };
       const queue = channels.slice();
       // Few at a time: providers cut off clients that ask too much at once.

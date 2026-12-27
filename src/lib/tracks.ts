@@ -1,4 +1,5 @@
 // Languages and subtitles, whatever the format they come from.
+import { locale, translate } from './i18n';
 import { settingsStore } from './storage';
 
 export interface Track {
@@ -31,10 +32,10 @@ let names: Intl.DisplayNames | null = null;
 function langName(code: string) {
   const c = langOf(code);
   if (!c) return '';
-  if (c === 'qaa' || c === 'mul') return 'Version originale';
-  if (c === 'qad') return 'Audiodescription';
+  if (c === 'qaa' || c === 'mul') return translate('Version originale', 'Original audio');
+  if (c === 'qad') return translate('Audiodescription', 'Audio description');
   try {
-    names ??= new Intl.DisplayNames(['fr'], { type: 'language' });
+    names ??= new Intl.DisplayNames([locale], { type: 'language' });
     const n = names.of(c) ?? c;
     return n === c ? c.toUpperCase() : n[0].toUpperCase() + n.slice(1);
   } catch {
@@ -45,8 +46,8 @@ function langName(code: string) {
 /** Names shown in the menu, numbered when two tracks would read the same. */
 export function labels(tracks: Track[]) {
   const base = tracks.map((t, i) => {
-    const name = langName(t.lang) || t.title || `Piste ${i + 1}`;
-    const extra = t.described ? 'audiodescription' : t.title && t.title !== name && t.title.length < 40 ? t.title : '';
+    const name = langName(t.lang) || t.title || translate(`Piste ${i + 1}`, `Track ${i + 1}`);
+    const extra = t.described ? translate('audiodescription', 'audio description') : t.title && t.title !== name && t.title.length < 40 ? t.title : '';
     return extra ? `${name} (${extra})` : name;
   });
   return base.map((n, i) => (base.indexOf(n) === base.lastIndexOf(n) ? n : `${n} ${base.slice(0, i + 1).filter((x) => x === n).length}`));

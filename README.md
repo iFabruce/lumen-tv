@@ -11,7 +11,7 @@
   <a href="LICENSE"><img alt="Licence MIT" src="https://img.shields.io/badge/licence-MIT-6a4dff" /></a>
 </p>
 
-> **English:** Lumen is an open source IPTV player for Xtream Codes accounts: live TV with a guide, movies, series, voice remote. It runs on Windows, Android TV, phones and in the browser. The interface is in French for now; translations are welcome, and issues and pull requests in English too.
+> **English:** Lumen is an open source IPTV player for Xtream Codes accounts: live TV with a guide, movies, series, voice remote. It runs on Windows, Android TV, phones and in the browser. Lumen follows your device language at startup. French locales use French, and all other locales use English.
 
 ![Accueil](docs/home.jpg)
 

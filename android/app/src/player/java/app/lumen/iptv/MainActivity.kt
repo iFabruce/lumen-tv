@@ -144,7 +144,7 @@ class MainActivity : Activity(), Updater.Page {
                 finish()
             } else {
                 lastBack = now
-                Toast.makeText(this, "Appuyez encore sur Retour pour quitter", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, tr("Appuyez encore sur Retour pour quitter", "Press Back again to exit"), Toast.LENGTH_SHORT).show()
             }
         }
         return true

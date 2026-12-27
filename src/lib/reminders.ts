@@ -1,5 +1,6 @@
 // Programme reminders. This list is the reference; on Android it is handed to
 // the system (Reminders.kt), which rings even when the page is asleep.
+import { locale, translate } from './i18n';
 import { bridge } from './native';
 import { play } from './sound';
 import { createStore } from './storage';
@@ -26,11 +27,11 @@ export function dayLabel(ms: number) {
   const midnight = new Date().setHours(0, 0, 0, 0);
   const d = Math.floor((ms - midnight) / DAY);
   const hour = new Date(ms).getHours();
-  if (d === 0) return hour >= 18 ? 'ce soir' : 'aujourd’hui';
-  if (d === 1) return hour < 5 ? 'cette nuit' : 'demain';
-  return new Date(ms).toLocaleDateString('fr-FR', { weekday: 'long' });
+  if (d === 0) return hour >= 18 ? translate('ce soir', 'tonight') : translate('aujourd’hui', 'today');
+  if (d === 1) return hour < 5 ? translate('cette nuit', 'tonight') : translate('demain', 'tomorrow');
+  return new Date(ms).toLocaleDateString(locale, { weekday: 'long' });
 }
-export const whenLabel = (ms: number) => `${dayLabel(ms)} à ${clock(ms)}`;
+export const whenLabel = (ms: number) => translate(`${dayLabel(ms)} à ${clock(ms)}`, `${dayLabel(ms)} at ${clock(ms)}`);
 
 export function addReminder(r: Omit<Reminder, 'id'>) {
   const id = reminderId(r.ch, r.start);
@@ -44,11 +45,11 @@ export function toggleReminder(r: Omit<Reminder, 'id'>) {
   if (remindersStore.get().some((x) => x.id === id)) {
     removeReminder(id);
     play('back');
-    toast('Rappel retiré', 'bell');
+    toast(translate('Rappel retiré', 'Reminder removed'), 'bell');
   } else {
     addReminder(r);
     play('done');
-    toast(`Rappel ajouté : ${r.title}, ${whenLabel(r.start)}`, 'bell');
+    toast(translate(`Rappel ajouté : ${r.title}, ${whenLabel(r.start)}`, `Reminder added: ${r.title}, ${whenLabel(r.start)}`), 'bell');
   }
 }
 
@@ -73,7 +74,7 @@ export function initReminders(watch: (ch: number) => void) {
       if (rung.has(r.id) || now < r.start - LEAD || now > r.end) continue;
       rung.add(r.id);
       play('remind');
-      toast(`${clock(r.start)} · ${r.title} sur ${r.channel}`, 'bell', { label: 'Regarder', run: () => watch(r.ch) });
+      toast(`${clock(r.start)} · ${r.title} sur ${r.channel}`, 'bell', { label: translate('Regarder', 'Watch'), run: () => watch(r.ch) });
     }
   }, 10e3);
 }
