@@ -1,3 +1,4 @@
+import { locale, translate } from '../lib/i18n';
 import { useDeferredValue, useMemo, useState } from 'react';
 import type { Movie, Xtream } from '../lib/xtream';
 import { clock, fmtTime, matcher, norm, pretty, useAsync } from '../lib/hooks';
@@ -11,6 +12,7 @@ import { Icon, Loading } from '../components/Icon';
 import { Row } from './HomeView';
 import { MovieSheet } from './MoviesView';
 
+const sportName = (sport: Sport) => ({ Basket: translate('Basket', 'Basketball'), Moteurs: translate('Moteurs', 'Motorsports'), Combat: translate('Combat', 'Combat sports'), Autres: translate('Autres', 'Other'), Football: 'Football', Rugby: 'Rugby', Tennis: 'Tennis' })[sport];
 const ORDER: Sport[] = ['Football', 'Rugby', 'Basket', 'Tennis', 'Moteurs', 'Combat', 'Autres'];
 const DAY = 864e5;
 /** Matches overrun: this much is added after the announced end. */
@@ -20,9 +22,9 @@ const repKey = (acc: string, b: Broadcast) => progressKey(acc, 'rep', `${b.c.id}
 
 function dayLabel(ms: number) {
   const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(ms).setHours(0, 0, 0, 0)) / DAY);
-  if (days === 0) return 'Aujourd’hui';
-  if (days === 1) return 'Hier';
-  const s = new Date(ms).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (days === 0) return translate('Aujourd’hui', 'Today');
+  if (days === 1) return translate('Hier', 'Yesterday');
+  const s = new Date(ms).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
   return s[0].toUpperCase() + s.slice(1);
 }
 
@@ -45,7 +47,7 @@ export function SportView({ api }: { api: Xtream }) {
     const list = r.matches.filter((m) => (!sport || m.sport === sport) && (!dq || fits(norm([...m.teams, m.competition, m.sport, ...m.on.map((b) => b.c.name)].join(' ')))));
     const days = new Map<string, Match[]>();
     const going = list.filter(progOf);
-    if (going.length) days.set('Reprendre', going);
+    if (going.length) days.set(translate('Reprendre', 'Continue watching'), going);
     for (const m of list) {
       const d = dayLabel(m.on[0].start);
       days.set(d, [...(days.get(d) ?? []), m]);
@@ -79,18 +81,18 @@ export function SportView({ api }: { api: Xtream }) {
     <div className="sport">
       <header className="sport-top">
         <div>
-          <h1>Matchs à revoir</h1>
+          <h1>{translate('Matchs à revoir', 'Match replays')}</h1>
           <p className="muted" aria-live="polite">
-            {r.loading ? (r.total ? `Recherche en cours : ${r.done} chaînes sur ${r.total}` : 'Recherche des matchs…') : `${r.matches.length} match${r.matches.length > 1 ? 's' : ''} sur ${r.total} chaîne${r.total > 1 ? 's' : ''}`}
+            {r.loading ? (r.total ? translate(`Recherche en cours : ${r.done} chaînes sur ${r.total}`, `Searching ${r.done} of ${r.total} channels`) : translate('Recherche des matchs…', 'Looking for matches…')) : translate(`${r.matches.length} match${r.matches.length > 1 ? 's' : ''} sur ${r.total} chaîne${r.total > 1 ? 's' : ''}`, `${r.matches.length} match${r.matches.length === 1 ? '' : 'es'} on ${r.total} channel${r.total === 1 ? '' : 's'}`)}
           </p>
         </div>
-        <SearchBox value={q} onChange={setQ} placeholder="Équipe ou compétition" />
+        <SearchBox value={q} onChange={setQ} placeholder={translate("Équipe ou compétition", 'Team or competition')} />
       </header>
       {sports.length > 1 && (
         <div className="sport-chips" data-row>
           {[null, ...sports].map((s) => (
             <button key={s ?? 'all'} className={`chip ${sport === s ? 'active' : ''}`} aria-pressed={sport === s} onClick={() => setSport(s)}>
-              {s ?? 'Tous les sports'}
+              {s ? sportName(s) : translate('Tous les sports', 'All sports')}
             </button>
           ))}
         </div>
@@ -118,11 +120,11 @@ export function SportView({ api }: { api: Xtream }) {
           (r.error ? (
             <ErrorState message={r.error} onRetry={() => setTurn((t) => t + 1)} />
           ) : dq || sport ? (
-            <Empty icon="search" title="Aucun match trouvé" text="Essayez un autre nom d’équipe." />
+            <Empty icon="search" title={translate("Aucun match trouvé", 'No matches found')} text={translate("Essayez un autre nom d’équipe.", 'Try another team name.')} />
           ) : r.total ? (
-            <Empty icon="ball" title="Aucun match à revoir pour le moment" text="Les chaînes de sport archivées n’ont diffusé aucun match reconnu ces derniers jours." />
+            <Empty icon="ball" title={translate("Aucun match à revoir pour le moment", 'No match replays available yet')} text={translate("Les chaînes de sport archivées n’ont diffusé aucun match reconnu ces derniers jours.", 'No matches were detected on archived sports channels in the last few days.')} />
           ) : (
-            <Empty icon="ball" title="Pas de rediffusion avec cet abonnement" text="Votre fournisseur n’archive aucune chaîne de sport. Cette option s’appelle souvent « catch-up » ou « replay »." />
+            <Empty icon="ball" title={translate("Pas de rediffusion avec cet abonnement", 'Replays unavailable with this subscription')} text={translate("Votre fournisseur n’archive aucune chaîne de sport. Cette option s’appelle souvent « catch-up » ou « replay ».", 'Your provider doesn’t archive sports channels. This feature is often called catch-up or replay.')} />
           ))}
       </div>
       {open && <MatchSheet api={api} m={open} onClose={() => setOpen(null)} />}
@@ -134,8 +136,8 @@ export function SportView({ api }: { api: Xtream }) {
 function MatchCard({ m, progress, onOpen }: { m: Match; progress: number; onOpen: () => void }) {
   const b = m.on[0];
   return (
-    <button className="tile match" onClick={onOpen} aria-label={`${m.teams.join(' contre ')}, ${m.competition || m.sport}, ${pretty(b.c.name)}`}>
-      <span className="match-comp">{m.competition || m.sport}</span>
+    <button className="tile match" onClick={onOpen} aria-label={`${m.teams.join(translate(' contre ', ' vs '))}, ${m.competition || sportName(m.sport)}, ${pretty(b.c.name)}`}>
+      <span className="match-comp">{m.competition || sportName(m.sport)}</span>
       <Img src={b.c.icon} alt={b.c.name} fit="contain" className="match-logo" />
       <span className={`match-teams ${m.teams.length < 2 ? 'single' : ''}`}>
         {m.teams.map((t) => (
@@ -180,25 +182,25 @@ function MatchSheet({ api, m, onClose }: { api: Xtream; m: Match; onClose: () =>
   return (
     <>
       <Modal onClose={onClose} className="match-sheet" label={title}>
-        <p className="match-comp">{[m.sport, m.competition].filter(Boolean).join('  ·  ')}</p>
+        <p className="match-comp">{[sportName(m.sport), m.competition].filter(Boolean).join('  ·  ')}</p>
         <h2>{title}</h2>
         <p className="muted">
-          {dayLabel(main.start)} à {clock(main.start)}, {pretty(main.c.name)}
+          {dayLabel(main.start)} {translate('à', 'at')} {clock(main.start)}, {pretty(main.c.name)}
         </p>
         <div className="detail-actions">
           {resume > 0 && (
             <button className="btn primary" data-autofocus="" onClick={() => play(main, resume)}>
-              <Icon name="play" size={18} /> Reprendre à {fmtTime(resume)}
+              <Icon name="play" size={18} /> {translate('Reprendre à', 'Resume at')} {fmtTime(resume)}
             </button>
           )}
           <button className={`btn ${resume ? '' : 'primary'}`} data-autofocus={resume ? undefined : ''} onClick={() => play(main, 0)}>
-            <Icon name={resume ? 'refresh' : 'play'} size={18} /> {resume ? 'Depuis le début' : 'Regarder'}
+            <Icon name={resume ? 'refresh' : 'play'} size={18} /> {resume ? translate('Depuis le début', 'Start over') : translate('Regarder', 'Watch')}
           </button>
         </div>
         {main.desc && <p className="plot">{main.desc}</p>}
         {others.length > 0 && (
           <div className="match-others">
-            <h3>Autres diffusions</h3>
+            <h3>{translate('Autres diffusions', 'Other broadcasts')}</h3>
             {others.slice(0, 6).map((b) => (
               <button key={`${b.c.id}-${b.start}`} className="cat" onClick={() => play(b, at(b))}>
                 <span className="cat-label">{pretty(b.c.name)}</span>

@@ -40,8 +40,9 @@ async function start() {
     const { server } = await import('../server/index.mjs');
     if (!server.listening) await once(server, 'listening');
   } catch (err) {
-    const why = err?.code === 'EADDRINUSE' ? `Le port ${PORT} est déjà utilisé par un autre programme.` : String(err?.message || err);
-    dialog.showErrorBox('Lumen ne peut pas démarrer', why);
+    const french = app.getLocale().startsWith('fr');
+    const why = err?.code === 'EADDRINUSE' ? french ? `Le port ${PORT} est déjà utilisé par un autre programme.` : `Port ${PORT} is already in use.` : String(err?.message || err);
+    dialog.showErrorBox(french ? 'Lumen ne peut pas démarrer' : 'Lumen can’t start', why);
     return app.quit();
   }
   openWindow();

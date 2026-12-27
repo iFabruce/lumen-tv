@@ -1,3 +1,4 @@
+import { translate } from '../lib/i18n';
 import { useEffect, useRef } from 'react';
 import { labels, type Track } from '../lib/tracks';
 import { Icon } from './Icon';
@@ -45,7 +46,7 @@ export function TrackMenu({ audio, subs, audioId, subId, onAudio, onSub, onClose
       ref={box}
       className="track-menu"
       role="menu"
-      aria-label="Langue et sous-titres"
+      aria-label={translate("Langue et sous-titres", 'Audio and subtitles')}
       onKeyDown={(e) => {
         if (e.key === 'ArrowDown') move(1);
         else if (e.key === 'ArrowUp') move(-1);
@@ -58,14 +59,14 @@ export function TrackMenu({ audio, subs, audioId, subId, onAudio, onSub, onClose
     >
       {audio.length > 0 && (
         <section>
-          <h4>Langue</h4>
-          {audio.map((t, i) => row(t.id, audioNames[i], t.id === audioId, () => onAudio(t), t.playable ? undefined : 'son non pris en charge'))}
+          <h4>{translate('Langue', 'Audio language')}</h4>
+          {audio.map((t, i) => row(t.id, audioNames[i], t.id === audioId, () => onAudio(t), t.playable ? undefined : translate('son non pris en charge', 'unsupported audio')))}
         </section>
       )}
       {subs.length > 0 && (
         <section>
-          <h4>Sous-titres</h4>
-          {row('', 'Non', !subId, () => onSub())}
+          <h4>{translate('Sous-titres', 'Subtitles')}</h4>
+          {row('', translate('Non', 'Off'), !subId, () => onSub())}
           {subs.map((t, i) => row(t.id, subNames[i], t.id === subId, () => onSub(t)))}
         </section>
       )}

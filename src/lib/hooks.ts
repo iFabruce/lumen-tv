@@ -1,3 +1,4 @@
+import { locale } from './i18n';
 import { useEffect, useState } from 'react';
 
 export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
@@ -52,4 +53,4 @@ export function fmtTime(s: number) {
   return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
 }
 
-export const clock = (ms: number) => new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+export const clock = (ms: number) => new Date(ms).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });

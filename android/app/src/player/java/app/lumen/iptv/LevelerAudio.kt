@@ -99,8 +99,8 @@ object LevelerChoice {
     fun get(c: Context) = Leveler.Mode.entries.firstOrNull { it.name == prefs(c).getString("leveler", null) } ?: Leveler.Mode.NORMAL
     fun set(c: Context, mode: Leveler.Mode) = prefs(c).edit().putString("leveler", mode.name).apply()
     fun label(mode: Leveler.Mode) = when (mode) {
-        Leveler.Mode.OFF -> "Son d’origine"
-        Leveler.Mode.NORMAL -> "Volume équilibré"
-        Leveler.Mode.NIGHT -> "Volume équilibré, mode nuit"
+        Leveler.Mode.OFF -> tr("Son d’origine", "Original audio")
+        Leveler.Mode.NORMAL -> tr("Volume équilibré", "Balanced volume")
+        Leveler.Mode.NIGHT -> tr("Volume équilibré, mode nuit", "Balanced volume, night mode")
     }
 }

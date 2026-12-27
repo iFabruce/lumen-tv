@@ -1,3 +1,4 @@
+import { translate } from './i18n';
 import { bridge } from './native';
 import { createStore } from './storage';
 import { toast } from './toast';
@@ -16,11 +17,11 @@ export function initUpdate() {
   (window as unknown as Record<string, unknown>).lumenUpdate = (s: UpdateState) => {
     updateStore.set(s);
     // Android closes the app to replace it.
-    if (s.state === 'installing') toast('Installation en cours. Rouvrez Lumen dans un instant.', 'download');
+    if (s.state === 'installing') toast(translate('Installation en cours. Rouvrez Lumen dans un instant.', 'Installing. Reopen Lumen in a moment.'), 'download');
   };
   updateStore.set(JSON.parse(bridge.updateState()));
   const now = bridge.appVersion();
   const before = localStorage.getItem('lumen.version');
   localStorage.setItem('lumen.version', now);
-  if (before && before !== now) window.setTimeout(() => toast(`Lumen est à jour : version ${now}`, 'check'), 1500);
+  if (before && before !== now) window.setTimeout(() => toast(translate(`Lumen est à jour : version ${now}`, `Lumen is up to date (version ${now})`), 'check'), 1500);
 }

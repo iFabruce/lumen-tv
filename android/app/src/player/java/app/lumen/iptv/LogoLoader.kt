@@ -18,7 +18,7 @@ class LogoLoader(context: Context) : View(context) {
 
     init {
         visibility = GONE
-        contentDescription = "Chargement"
+        contentDescription = tr("Chargement", "Loading")
     }
 
     /** Appears after a short wait: a quick start shows nothing. */

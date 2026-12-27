@@ -1,3 +1,4 @@
+import { locale, translate } from './i18n';
 import { cached, clearCache } from './cache';
 import type { Account } from './storage';
 
@@ -197,15 +198,15 @@ export class Xtream {
     try {
       r = await fetch(proxied(u.href));
     } catch {
-      throw new Error('Proxy local injoignable');
+      throw new Error(translate('Proxy local injoignable', 'Can’t reach the local proxy'));
     }
-    if (r.status === 502) throw new Error('Serveur IPTV injoignable');
-    if (!r.ok) throw new Error(`Le serveur a répondu ${r.status}`);
+    if (r.status === 502) throw new Error(translate('Serveur IPTV injoignable', 'Can’t reach the IPTV server'));
+    if (!r.ok) throw new Error(translate(`Le serveur a répondu ${r.status}`, `Server returned ${r.status}`));
     const text = await r.text();
     try {
       return JSON.parse(text) as T;
     } catch {
-      throw new Error('Réponse inattendue du serveur');
+      throw new Error(translate('Réponse inattendue du serveur', 'Unexpected server response'));
     }
   }
 
@@ -219,9 +220,9 @@ export class Xtream {
     if (!u) return null;
     const end = num(u.exp_date) * 1000;
     if (u.status === 'Expired' || (end && end < Date.now()))
-      return { title: 'Abonnement expiré', text: `${end ? `Terminé le ${new Date(end).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. ` : ''}Renouvelez-le auprès de votre fournisseur.` };
-    if (num(u.auth) === 0 && u.auth != null) return { title: 'Identifiants refusés', text: 'Votre fournisseur ne reconnaît plus ce compte.' };
-    if (u.status && u.status !== 'Active') return { title: 'Compte suspendu', text: 'Contactez votre fournisseur.' };
+      return { title: translate('Abonnement expiré', 'Subscription expired'), text: (end ? translate(`Terminé le ${new Date(end).toLocaleDateString(locale, { dateStyle: 'long' })}. `, `Expired on ${new Date(end).toLocaleDateString(locale, { dateStyle: 'long' })}. `) : '') + translate('Renouvelez-le auprès de votre fournisseur.', 'Renew your subscription with your provider.') };
+    if (num(u.auth) === 0 && u.auth != null) return { title: translate('Identifiants refusés', 'Invalid credentials'), text: translate('Votre fournisseur ne reconnaît plus ce compte.', 'Your provider no longer recognizes this account.') };
+    if (u.status && u.status !== 'Active') return { title: translate('Compte suspendu', 'Account suspended'), text: translate('Contactez votre fournisseur.', 'Contact your provider.') };
     return null;
   }
 

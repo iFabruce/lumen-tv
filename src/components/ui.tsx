@@ -1,3 +1,4 @@
+import { locale, translate } from '../lib/i18n';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from './Icon';
 import { isNative } from '../lib/native';
@@ -84,7 +85,7 @@ export function SearchBox({
         }}
       />
       {value ? (
-        <button className="search-clear" onClick={() => onChange('')} aria-label="Effacer">
+        <button className="search-clear" onClick={() => onChange('')} aria-label={translate("Effacer", 'Clear')}>
           <Icon name="x" size={15} />
         </button>
       ) : (
@@ -122,7 +123,7 @@ export function CategoryPanel({
       <div className="cats-head">
         <h1>{title}</h1>
         {items.length > 12 && (
-          <input className="cats-filter" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filtrer" aria-label="Filtrer les catégories" />
+          <input className="cats-filter" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={translate("Filtrer", 'Filter')} aria-label={translate("Filtrer les catégories", 'Filter categories')} />
         )}
       </div>
       <div className="cats-list">
@@ -134,7 +135,7 @@ export function CategoryPanel({
                 <button className={`cat ${active === c.id ? 'active' : ''}`} onClick={() => onSelect(c.id)} title={c.label} aria-pressed={active === c.id}>
                   {c.icon && <Icon name={c.icon} size={16} filled={c.icon === 'star' && active === c.id} />}
                   <span className="cat-label">{c.label}</span>
-                  {c.count != null && <span className="cat-count">{c.count.toLocaleString('fr-FR')}</span>}
+                  {c.count != null && <span className="cat-count">{c.count.toLocaleString(locale)}</span>}
                 </button>
               </div>
             ))}
@@ -185,7 +186,7 @@ export function Modal({ onClose, children, className, label }: { onClose: () => 
   return (
     <div className={`modal-backdrop ${className ? `${className}-backdrop` : ''}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`modal ${className ?? ''}`} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} ref={box} onKeyDown={trap}>
-        <button className="icon-btn modal-close" onClick={onClose} aria-label="Fermer">
+        <button className="icon-btn modal-close" onClick={onClose} aria-label={translate("Fermer", 'Close')}>
           <Icon name="x" />
         </button>
         {children}
@@ -209,11 +210,11 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
   return (
     <Empty
       icon="alert"
-      title="Chargement impossible"
+      title={translate("Chargement impossible", 'Unable to load')}
       text={message}
       action={
         <button className="btn" onClick={onRetry}>
-          <Icon name="refresh" size={16} /> Réessayer
+          <Icon name="refresh" size={16} /> {translate('Réessayer', 'Retry')}
         </button>
       }
     />
@@ -228,8 +229,8 @@ export function FavButton({ on, onToggle, className }: { on: boolean; onToggle: 
         e.stopPropagation();
         onToggle();
       }}
-      aria-label={on ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-      title={on ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+      aria-label={on ? translate('Retirer des favoris', 'Remove from favorites') : translate('Ajouter aux favoris', 'Add to favorites')}
+      title={on ? translate('Retirer des favoris', 'Remove from favorites') : translate('Ajouter aux favoris', 'Add to favorites')}
     >
       <Icon name="star" size={16} filled={on} />
     </button>

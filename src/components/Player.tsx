@@ -1,3 +1,4 @@
+import { translate } from '../lib/i18n';
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import type { FragmentLoaderContext, HlsConfig, LoaderCallbacks, LoaderConfiguration, LoaderContext } from 'hls.js';
 import type Mpegts from 'mpegts.js';
@@ -69,13 +70,13 @@ const savedVol = () => {
 function mediaErrorText(err: MediaError | null) {
   switch (err?.code) {
     case 2:
-      return 'Erreur réseau pendant la lecture';
+      return translate('Erreur réseau pendant la lecture', 'Network error during playback');
     case 3:
-      return 'Le navigateur ne sait pas décoder ce flux (codec non supporté)';
+      return translate('Le navigateur ne sait pas décoder ce flux (codec non supporté)', 'Your browser can’t decode this stream (unsupported codec)');
     case 4:
-      return 'Format non supporté ou flux indisponible';
+      return translate('Format non supporté ou flux indisponible', 'Unsupported format or stream unavailable');
     default:
-      return 'Lecture impossible';
+      return translate('Lecture impossible', 'Playback failed');
   }
 }
 
@@ -173,13 +174,13 @@ export function Player({
       if (played && (live ? Date.now() - lastProgress < 120000 : retries < 5)) {
         // It worked a moment ago: a busy server often refuses for a few seconds. Insist.
         if (++retries % 3 === 0) idx = (idx + 1) % sources.length;
-        again(Math.min(500 * 2 ** (retries - 1), 8000), 'Reconnexion…');
+        again(Math.min(500 * 2 ** (retries - 1), 8000), translate('Reconnexion…', 'Reconnecting…'));
       } else if (!final && retries < (live ? 2 : 1)) {
-        again(600 * ++retries, 'Reconnexion…');
+        again(600 * ++retries, translate('Reconnexion…', 'Reconnecting…'));
       } else if (!played && idx < sources.length - 1) {
         idx++;
         retries = 0;
-        again(0, 'Format alternatif…');
+        again(0, translate('Format alternatif…', 'Trying another format…'));
       } else {
         teardown();
         setStatus('error');
@@ -343,7 +344,7 @@ export function Player({
                 return;
               }
               const code = (d.response as { code?: number } | undefined)?.code ?? 0;
-              fail(d.type === Hls.ErrorTypes.NETWORK_ERROR ? 'Flux injoignable' : `Erreur HLS (${d.details})`, code >= 400 && code < 500);
+              fail(d.type === Hls.ErrorTypes.NETWORK_ERROR ? translate('Flux injoignable', 'Can’t reach the stream') : translate(`Erreur HLS (${d.details})`, `HLS error (${d.details})`), code >= 400 && code < 500);
             });
             hls.loadSource(url);
             hls.attachMedia(video);
@@ -356,7 +357,7 @@ export function Player({
             video.src = url;
           } else {
             const filter = new TsFilter(tsOptions);
-            const onState = (lost: boolean) => !stale() && setInfo(lost ? 'Reconnexion…' : '');
+            const onState = (lost: boolean) => !stale() && setInfo(lost ? translate('Reconnexion…', 'Reconnecting…') : '');
             const p = mpegts.createPlayer(
               { type: 'mpegts', isLive: true, url },
               {
@@ -384,7 +385,7 @@ export function Player({
             control.current.showSub = showPictures;
             p.on(mpegts.Events.ERROR, (type: string, detail: string, info?: { code?: number }) => {
               const code = info?.code ?? 0;
-              fail(type === 'NetworkError' ? 'Flux injoignable' : `Erreur de flux (${detail || type})`, code >= 400 && code < 500);
+              fail(type === 'NetworkError' ? translate('Flux injoignable', 'Can’t reach the stream') : translate(`Erreur de flux (${detail || type})`, `Stream error (${detail || type})`), code >= 400 && code < 500);
             });
             p.attachMediaElement(video);
             p.load();
@@ -438,7 +439,7 @@ export function Player({
       setInfo('');
     };
     // A channel has no end: the provider stopped sending.
-    const onEnd = () => live && fail('La chaîne s’est interrompue');
+    const onEnd = () => live && fail(translate('La chaîne s’est interrompue', 'Channel interrupted'));
     const onOnline = () => setStatus((s) => (s === 'error' ? (setAttempt((n) => n + 1), 'loading') : s));
 
     const ahead = () => {
@@ -468,7 +469,7 @@ export function Player({
     const watchdog = window.setInterval(() => {
       if (video.paused || video.seeking || Date.now() - startedAt < 10000) return;
       const limit = !live ? 25000 : sources[idx].includes('.m3u8') ? 20000 : 30000;
-      if (Date.now() - Math.max(lastProgress, startedAt) > limit) fail('Le flux ne répond plus');
+      if (Date.now() - Math.max(lastProgress, startedAt) > limit) fail(translate('Le flux ne répond plus', 'Stream stopped responding'));
     }, 2000);
 
     video.addEventListener('error', onError);
@@ -664,7 +665,7 @@ export function Player({
 
       {busy && (
         <div className="player-center">
-          <Mark size={84} loading label="Chargement" />
+          <Mark size={84} loading label={translate("Chargement", 'Loading')} />
           {info && <span className="player-info">{info}</span>}
         </div>
       )}
@@ -674,20 +675,20 @@ export function Player({
           <Icon name="alert" size={30} />
           <p>{error}</p>
           <button className="btn" onClick={() => setAttempt((n) => n + 1)}>
-            <Icon name="refresh" size={16} /> Réessayer
+            <Icon name="refresh" size={16} /> {translate('Réessayer', 'Retry')}
           </button>
         </div>
       )}
 
       {paused && status === 'ready' && !busy && (
-        <button className="player-bigplay" onClick={toggle} aria-label="Lecture">
+        <button className="player-bigplay" onClick={toggle} aria-label={translate("Lecture", 'Play')}>
           <Icon name="play" size={34} />
         </button>
       )}
 
       <div className="player-top">
         {onClose && (
-          <button className="icon-btn" onClick={onClose} aria-label="Retour">
+          <button className="icon-btn" onClick={onClose} aria-label={translate("Retour", 'Back')}>
             <Icon name="back" size={22} />
           </button>
         )}
@@ -717,15 +718,15 @@ export function Player({
         )}
         <div className="player-bar">
           {onPrev && (
-            <button className="icon-btn" onClick={onPrev} title="Précédent (P)">
+            <button className="icon-btn" onClick={onPrev} title={translate("Précédent (P)", 'Previous (P)')}>
               <Icon name="skipPrev" size={18} filled />
             </button>
           )}
-          <button className="icon-btn play-btn" onClick={toggle} title="Lecture/Pause (Espace)">
+          <button className="icon-btn play-btn" onClick={toggle} title={translate("Lecture/Pause (Espace)", 'Play/Pause (Space)')}>
             <Icon name={paused ? 'play' : 'pause'} size={22} />
           </button>
           {onNext && (
-            <button className="icon-btn" onClick={onNext} title="Suivant (N)">
+            <button className="icon-btn" onClick={onNext} title={translate("Suivant (N)", 'Next (N)')}>
               <Icon name="skipNext" size={18} filled />
             </button>
           )}
@@ -740,7 +741,7 @@ export function Player({
             </>
           )}
           <div className="vol">
-            <button className="icon-btn" onClick={toggleMute} title="Muet (M)">
+            <button className="icon-btn" onClick={toggleMute} title={translate("Muet (M)", 'Mute (M)')}>
               <Icon name={volIcon} size={20} />
             </button>
             <input
@@ -751,12 +752,12 @@ export function Player({
               value={vol.muted ? 0 : vol.volume}
               onChange={(e) => setVolume(Number(e.target.value))}
               style={{ ['--v' as string]: `${(vol.muted ? 0 : vol.volume) * 100}%` }}
-              aria-label="Volume"
+              aria-label={translate("Volume", 'Volume')}
             />
           </div>
           {live ? (
             <span className="live-pill">
-              <i /> EN DIRECT
+              <i /> {translate('EN DIRECT', 'LIVE')}
             </span>
           ) : (
             <span className="time">
@@ -765,16 +766,16 @@ export function Player({
           )}
           <div className="grow" />
           {hasTracks && (
-            <button className="icon-btn" data-tracks="" onClick={() => setMenu((m) => !m)} aria-haspopup="menu" aria-expanded={menu} title="Langue et sous-titres (L)">
+            <button className="icon-btn" data-tracks="" onClick={() => setMenu((m) => !m)} aria-haspopup="menu" aria-expanded={menu} title={translate("Langue et sous-titres (L)", 'Audio and subtitles (L)')}>
               <Icon name="subtitles" size={20} />
             </button>
           )}
           {document.pictureInPictureEnabled && (
-            <button className="icon-btn" onClick={pip} title="Image dans l’image">
+            <button className="icon-btn" onClick={pip} title={translate("Image dans l’image", 'Picture in picture')}>
               <Icon name="pip" size={19} />
             </button>
           )}
-          <button className="icon-btn" onClick={toggleFs} title="Plein écran (F)">
+          <button className="icon-btn" onClick={toggleFs} title={translate("Plein écran (F)", 'Full screen (F)')}>
             <Icon name={fs ? 'minimize' : 'maximize'} size={19} />
           </button>
         </div>

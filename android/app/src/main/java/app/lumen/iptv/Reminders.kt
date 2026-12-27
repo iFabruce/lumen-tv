@@ -139,11 +139,11 @@ class Reminders : BroadcastReceiver() {
             screen = null
         }
 
-        private fun time(ms: Long) = SimpleDateFormat("HH:mm", Locale.FRANCE).format(Date(ms))
+        private fun time(ms: Long) = SimpleDateFormat("HH:mm", uiLocale).format(Date(ms))
         private fun line(r: JSONObject): String {
             val start = r.getLong("start")
-            val verb = if (start > System.currentTimeMillis()) "Commence à" else "Commencé à"
-            return "$verb ${time(start)} sur ${r.getString("channel")}"
+            val verb = if (start > System.currentTimeMillis()) tr("Commence à", "Starts at") else tr("Commencé à", "Started at")
+            return "$verb ${time(start)} ${tr("sur", "on")} ${r.getString("channel")}"
         }
 
         /** Panel in the corner, over the interface or the picture. False if Lumen is not on screen. */
@@ -186,8 +186,8 @@ class Reminders : BroadcastReceiver() {
                     setPadding(0, dp(4), 0, dp(16))
                 })
                 addView(LinearLayout(a).apply {
-                    addView(button("Regarder") { watch(a, source, r.getInt("ch")) })
-                    addView(button("Ignorer") {}, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10) })
+                    addView(button(tr("Regarder", "Watch")) { watch(a, source, r.getInt("ch")) })
+                    addView(button(tr("Ignorer", "Dismiss")) {}, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10) })
                 })
             }
             d.setContentView(panel, LinearLayout.LayoutParams(minOf(dp(400), a.resources.displayMetrics.widthPixels - dp(32)), -2))
@@ -231,7 +231,7 @@ class Reminders : BroadcastReceiver() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             val builder = if (Build.VERSION.SDK_INT >= 26) {
-                manager.createNotificationChannel(NotificationChannel(NOTIFY, "Rappels de programmes", NotificationManager.IMPORTANCE_HIGH))
+                manager.createNotificationChannel(NotificationChannel(NOTIFY, tr("Rappels de programmes", "Program reminders"), NotificationManager.IMPORTANCE_HIGH))
                 Notification.Builder(c, NOTIFY)
             } else {
                 @Suppress("DEPRECATION")
@@ -241,7 +241,7 @@ class Reminders : BroadcastReceiver() {
                 id,
                 builder.setSmallIcon(R.drawable.ic_notify)
                     .setContentTitle(r.getString("title"))
-                    .setContentText(line(r) + if (source == TV) ". Touchez pour regarder sur la TV" else "")
+                    .setContentText(line(r) + if (source == TV) tr(". Touchez pour regarder sur la TV", ". Tap to watch on TV") else "")
                     .setCategory(Notification.CATEGORY_REMINDER)
                     .setContentIntent(open)
                     .setAutoCancel(true)

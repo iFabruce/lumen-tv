@@ -1,3 +1,4 @@
+import { translate } from '../lib/i18n';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { EpgItem, LiveStream, Movie, Show, Xtream } from '../lib/xtream';
 import { clock, pretty, useAsync } from '../lib/hooks';
@@ -81,12 +82,12 @@ export function HomeView({ api, onOpen }: { api: Xtream; onOpen: (tab: string) =
     if (byId.size) for (const x of movies) if (byId.has(x.id)) byId.set(x.id, x);
     const pick = (ids: number[] = []) => m(ids.flatMap((id) => byId.get(id) ?? []).slice(0, 24));
     return [
-      { title: 'Reprendre', items: going },
-      { title: 'Tendances du moment', items: pick(charts.data?.hot) },
-      { title: 'Viennent de sortir', items: pick(charts.data?.fresh) },
-      { title: 'Films ajoutés récemment', items: m(top(films, 18, (x) => x.added)) },
-      { title: 'Nouveaux épisodes', items: s(top(shows, 18, (x) => x.updated)) },
-      { title: 'Films les mieux notés', items: m(top(films, 18, (x) => (x.rating <= 9.6 ? x.rating : 0))) },
+      { title: translate('Reprendre', 'Continue watching'), items: going },
+      { title: translate('Tendances du moment', 'Trending now'), items: pick(charts.data?.hot) },
+      { title: translate('Viennent de sortir', 'New releases'), items: pick(charts.data?.fresh) },
+      { title: translate('Films ajoutés récemment', 'Recently added movies'), items: m(top(films, 18, (x) => x.added)) },
+      { title: translate('Nouveaux épisodes', 'New episodes'), items: s(top(shows, 18, (x) => x.updated)) },
+      { title: translate('Films les mieux notés', 'Top-rated movies'), items: m(top(films, 18, (x) => (x.rating <= 9.6 ? x.rating : 0))) },
     ].filter((r) => r.items.length);
   }, [vod.data, ser.data, charts.data, vodCats.data, progress, resumes, acc]);
 
@@ -107,7 +108,7 @@ export function HomeView({ api, onOpen }: { api: Xtream; onOpen: (tab: string) =
   if (loading && !rows.length) return <Loading />;
 
   const channelRow = channels.list.length > 0 && (
-    <Row key="live" title={channels.mine ? 'Vos chaînes' : 'En direct'} action={{ label: 'Guide TV', run: () => onOpen('guide') }}>
+    <Row key="live" title={channels.mine ? translate('Vos chaînes', 'Your channels') : translate('En direct', 'Live')} action={{ label: translate('Guide TV', 'TV guide'), run: () => onOpen('guide') }}>
       {channels.list.map((c) => (
         <ChannelTile key={c.id} api={api} c={c} onFocus={() => setFocused({ kind: 'live', c })} onOpen={() => open({ kind: 'live', c })} />
       ))}
@@ -118,7 +119,7 @@ export function HomeView({ api, onOpen }: { api: Xtream; onOpen: (tab: string) =
     <div className="home">
       <Hero api={api} item={focused ?? first} category={category} />
       <div className="home-rows">
-            {rows[0]?.title !== 'Reprendre' && channelRow}
+            {rows[0]?.title !== translate('Reprendre', 'Continue watching') && channelRow}
             {rows.map((r, n) => (
               <div key={r.title}>
                 <Row title={r.title}>
@@ -129,14 +130,14 @@ export function HomeView({ api, onOpen }: { api: Xtream; onOpen: (tab: string) =
                       note={i.kind === 'show' ? resumes[`${acc}|${i.s.id}`]?.label : undefined}
                       ratio={i.kind === 'movie' ? watched(progress[progressKey(acc, 'movie', i.m.id)]) : 0}
                       onFocus={() => setFocused(i)}
-                      onOpen={() => open(i, r.title === 'Reprendre')} // straight back to where it stopped
+                      onOpen={() => open(i, r.title === translate('Reprendre', 'Continue watching'))} // straight back to where it stopped
                     />
                   ))}
                 </Row>
-                {n === 0 && r.title === 'Reprendre' && channelRow}
+                {n === 0 && r.title === translate('Reprendre', 'Continue watching') && channelRow}
               </div>
             ))}
-            {!rows.length && !channels.list.length && <Empty icon="tv" title="Votre abonnement ne contient encore rien à afficher" />}
+            {!rows.length && !channels.list.length && <Empty icon="tv" title={translate("Votre abonnement ne contient encore rien à afficher", 'Your subscription has no content yet')} />}
       </div>
       {movie && <MovieSheet api={api} movie={movie.m} autoPlay={movie.play} onClose={() => setMovie(null)} />}
       {show && <ShowSheet api={api} show={show.s} autoPlay={show.play} onClose={() => setShow(null)} />}
@@ -202,7 +203,7 @@ export function useNowNext(api: Xtream, id: number) {
 function ChannelTile({ api, c, onFocus, onOpen }: { api: Xtream; c: LiveStream; onFocus: () => void; onOpen: () => void }) {
   const { now, cur } = useNowNext(api, c.id);
   return (
-    <button className="tile" onFocus={onFocus} onMouseEnter={onFocus} onClick={onOpen} aria-label={`${pretty(c.name)}${cur ? `, en ce moment ${cur.title}` : ''}`}>
+    <button className="tile" onFocus={onFocus} onMouseEnter={onFocus} onClick={onOpen} aria-label={`${pretty(c.name)}${cur ? translate(`, en ce moment ${cur.title}`, `, now playing ${cur.title}`) : ''}`}>
       <Img src={c.icon} alt={c.name} fit="contain" className="tile-logo" />
       <span className="tile-text">
         <b>{cur?.title ?? pretty(c.name)}</b>
@@ -252,7 +253,7 @@ function Hero({ api, item, category }: { api: Xtream; item: Item | null; categor
       if (item.kind === 'movie')
         api.movieInfo(item.m.id).then((i) => keep({ ...base, meta: [base.meta[0], i.release.slice(0, 4), i.duration.replace(/^00:/, ''), i.genre], text: i.plot, image: i.backdrop }), () => {});
       else if (item.kind === 'show')
-        api.showInfo(item.s.id).then((i) => keep({ ...base, meta: [base.meta[0], i.release.slice(0, 4) || base.meta[1], `${i.seasons.length} saison${i.seasons.length > 1 ? 's' : ''}`, i.genre], text: i.plot, image: i.backdrop }), () => {});
+        api.showInfo(item.s.id).then((i) => keep({ ...base, meta: [base.meta[0], i.release.slice(0, 4) || base.meta[1], `${i.seasons.length} ${translate("saison", "season")}${i.seasons.length > 1 ? 's' : ''}`, i.genre], text: i.plot, image: i.backdrop }), () => {});
       else
         api.epg(item.c.id).then((l) => {
           const now = Date.now();
@@ -262,8 +263,8 @@ function Hero({ api, item, category }: { api: Xtream; item: Item | null; categor
             setData({
               ...base,
               title: cur.title,
-              meta: [pretty(item.c.name), `${clock(cur.start)} à ${clock(cur.end)}`, `encore ${Math.max(1, Math.round((cur.end - now) / 60e3))} min`],
-              text: cur.desc || (next ? `Ensuite à ${clock(next.start)} : ${next.title}` : ''),
+              meta: [pretty(item.c.name), translate(`${clock(cur.start)} à ${clock(cur.end)}`, `${clock(cur.start)} to ${clock(cur.end)}`), `${Math.max(1, Math.round((cur.end - now) / 60e3))} ${translate("min restantes", "min left")}`],
+              text: cur.desc || (next ? translate(`Ensuite à ${clock(next.start)} : ${next.title}`, `Up next at ${clock(next.start)}: ${next.title}`) : ''),
             });
         }, () => {});
     }, 260);

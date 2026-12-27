@@ -1,3 +1,4 @@
+import { locale, translate } from '../lib/i18n';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import type { Movie, Xtream } from '../lib/xtream';
 import { fmtTime, matcher, norm, useAsync, pretty } from '../lib/hooks';
@@ -45,11 +46,11 @@ export function MoviesView({ api }: { api: Xtream }) {
       if (resumeAt(progress[progressKey(accId, 'movie', m.id)])) resume++;
     }
     return [
-      { id: ALL, label: 'Tous les films', count: movies.length, icon: 'grid' },
-      ...(charts.data?.hot.length ? [{ id: HOT, label: 'Tendances', count: charts.data.hot.length, icon: 'trend' as const }] : []),
-      ...(charts.data?.fresh.length ? [{ id: FRESH, label: 'Viennent de sortir', count: charts.data.fresh.length, icon: 'spark' as const }] : []),
-      { id: RESUME, label: 'Reprendre', count: resume, icon: 'clock' },
-      { id: FAV, label: 'Favoris', count: fav, icon: 'star' },
+      { id: ALL, label: translate('Tous les films', 'All movies'), count: movies.length, icon: 'grid' },
+      ...(charts.data?.hot.length ? [{ id: HOT, label: translate('Tendances', 'Trending'), count: charts.data.hot.length, icon: 'trend' as const }] : []),
+      ...(charts.data?.fresh.length ? [{ id: FRESH, label: translate('Viennent de sortir', 'New releases'), count: charts.data.fresh.length, icon: 'spark' as const }] : []),
+      { id: RESUME, label: translate('Reprendre', 'Continue watching'), count: resume, icon: 'clock' },
+      { id: FAV, label: translate('Favoris', 'Favorites'), count: fav, icon: 'star' },
       ...(cats.data ?? []).filter((c) => counts.get(c.id)).map((c) => ({ id: c.id, label: c.name, count: counts.get(c.id) })),
     ];
   }, [movies, cats.data, charts.data, favs, progress, accId]);
@@ -82,19 +83,19 @@ export function MoviesView({ api }: { api: Xtream }) {
     if (m) setDetail({ movie: m, play: r.play });
   });
 
-  const heading = dq ? `Résultats pour « ${dq} »` : (catItems.find((c) => c.id === catId)?.label ?? 'Films');
+  const heading = dq ? translate(`Résultats pour « ${dq} »`, `Results for “${dq}”`) : (catItems.find((c) => c.id === catId)?.label ?? translate('Films', 'Movies'));
 
   return (
     <div className="library">
-      <CategoryPanel title="Films" items={catItems} active={dq ? '' : catId} loading={cats.loading || all.loading} onSelect={(id) => (setQ(''), setCatId(id))} />
+      <CategoryPanel title={translate("Films", 'Movies')} items={catItems} active={dq ? '' : catId} loading={cats.loading || all.loading} onSelect={(id) => (setQ(''), setCatId(id))} />
       <section className="lib-main">
         <header className="lib-top">
           <div>
             <h2 className="truncate">{heading}</h2>
-            <span className="muted">{list.length.toLocaleString('fr-FR')} films</span>
+            <span className="muted">{list.length.toLocaleString(locale)} {translate('films', 'movies')}</span>
           </div>
           <div className="lib-actions">
-            <SearchBox value={q} onChange={setQ} placeholder="Rechercher un film" />
+            <SearchBox value={q} onChange={setQ} placeholder={translate("Rechercher un film", 'Search movies')} />
             {(dq || ![RESUME, HOT, FRESH].includes(catId)) && <SortSelect value={sort} onChange={setSort} />}
           </div>
         </header>
@@ -107,7 +108,7 @@ export function MoviesView({ api }: { api: Xtream }) {
             ))}
           </div>
         ) : list.length === 0 ? (
-          <Empty icon={catId === FAV ? 'star' : catId === RESUME ? 'clock' : 'search'} title="Rien à afficher ici" />
+          <Empty icon={catId === FAV ? 'star' : catId === RESUME ? 'clock' : 'search'} title={translate("Rien à afficher ici", 'Nothing to show here')} />
         ) : (
           <VirtualGrid
             key={dq + '|' + catId + '|' + sort}
@@ -223,16 +224,16 @@ function MovieDetail({
           <div className="detail-actions">
             {resume > 0 && (
               <button className="btn primary" data-autofocus="" onClick={() => onPlay(resume, ext)}>
-                <Icon name="play" size={18} /> Reprendre à {fmtTime(resume)}
+                <Icon name="play" size={18} /> {translate('Reprendre à', 'Resume at')} {fmtTime(resume)}
               </button>
             )}
             <button className={`btn ${resume ? '' : 'primary'}`} data-autofocus={resume ? undefined : ''} onClick={() => onPlay(0, ext)}>
-              <Icon name={resume ? 'refresh' : 'play'} size={18} /> {resume ? 'Depuis le début' : 'Lecture'}
+              <Icon name={resume ? 'refresh' : 'play'} size={18} /> {resume ? translate('Depuis le début', 'Start over') : translate('Lecture', 'Play')}
             </button>
             <FavButton on={fav} onToggle={onFav} className="lg" />
             {resume > 0 && (
               <button className="btn ghost" onClick={onForget}>
-                Retirer de « Reprendre »
+                {translate('Retirer de « Reprendre »', 'Remove from Continue watching')}
               </button>
             )}
           </div>
@@ -247,12 +248,12 @@ function MovieDetail({
               {i?.plot && <p className="plot">{i.plot}</p>}
               {i?.director && (
                 <p className="credits">
-                  <b>Réalisation</b> {i.director}
+                  <b>{translate('Réalisation', 'Director')}</b> {i.director}
                 </p>
               )}
               {i?.cast && (
                 <p className="credits">
-                  <b>Avec</b> {i.cast}
+                  <b>{translate('Avec', 'Cast')}</b> {i.cast}
                 </p>
               )}
             </>

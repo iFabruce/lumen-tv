@@ -1,3 +1,4 @@
+import { locale, translate } from '../lib/i18n';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import type { EpgItem, LiveStream, Xtream } from '../lib/xtream';
 import { clock, isTyping, matcher, norm, pretty, useAsync } from '../lib/hooks';
@@ -39,8 +40,8 @@ export function LiveView({ api }: { api: Xtream }) {
       if (favs.has(s.id)) favCount++;
     }
     return [
-      { id: ALL, label: 'Toutes les chaînes', count: streams.length, icon: 'list' },
-      { id: FAV, label: 'Favoris', count: favCount, icon: 'star' },
+      { id: ALL, label: translate('Toutes les chaînes', 'All channels'), count: streams.length, icon: 'list' },
+      { id: FAV, label: translate('Favoris', 'Favorites'), count: favCount, icon: 'star' },
       ...(cats.data ?? [])
         .filter((c) => counts.get(c.id))
         .map((c) => ({ id: c.id, label: c.name, count: counts.get(c.id) })),
@@ -128,13 +129,13 @@ export function LiveView({ api }: { api: Xtream }) {
   const sources = useMemo(() => (playing ? liveUrls(api, playing.id) : []), [api, playing, settings.liveFormat]);
   const selected = selId != null ? byId.get(selId) : undefined;
 
-  const heading = dq ? `Résultats pour « ${dq} »` : (catItems.find((c) => c.id === catId)?.label ?? 'Chaînes');
+  const heading = dq ? translate(`Résultats pour « ${dq} »`, `Results for “${dq}”`) : (catItems.find((c) => c.id === catId)?.label ?? translate('Chaînes', 'Channels'));
   const loading = all.loading || cats.loading;
 
   return (
     <div className="live">
       <CategoryPanel
-        title="Direct"
+        title={translate("Direct", 'Live TV')}
         items={catItems}
         active={dq ? '' : catId}
         loading={loading}
@@ -146,10 +147,10 @@ export function LiveView({ api }: { api: Xtream }) {
 
       <section className="channels">
         <div className="panel-top">
-          <SearchBox value={q} onChange={setQ} placeholder="Rechercher une chaîne" onEnter={() => list[0] && setSelId(list[0].id)} />
+          <SearchBox value={q} onChange={setQ} placeholder={translate("Rechercher une chaîne", 'Search channels')} onEnter={() => list[0] && setSelId(list[0].id)} />
           <div className="list-meta">
             <span className="truncate">{heading}</span>
-            <span>{list.length.toLocaleString('fr-FR')}</span>
+            <span>{list.length.toLocaleString(locale)}</span>
           </div>
         </div>
         {all.error ? (
@@ -163,8 +164,8 @@ export function LiveView({ api }: { api: Xtream }) {
         ) : list.length === 0 ? (
           <Empty
             icon={catId === FAV && !dq ? 'star' : 'search'}
-            title={catId === FAV && !dq ? 'Aucun favori' : 'Aucune chaîne'}
-            text={catId === FAV && !dq ? 'Cliquez sur l’étoile d’une chaîne pour la retrouver ici.' : undefined}
+            title={catId === FAV && !dq ? translate('Aucun favori', 'No favorites') : translate('Aucune chaîne', 'No channels')}
+            text={catId === FAV && !dq ? translate('Cliquez sur l’étoile d’une chaîne pour la retrouver ici.', 'Select the star on a channel to add it here.') : undefined}
           />
         ) : (
           <VirtualGrid
@@ -194,7 +195,7 @@ export function LiveView({ api }: { api: Xtream }) {
                   <span className="ch-name">{pretty(s.name)}</span>
                   {dq && <span className="ch-cat">{catName.get(s.cat)}</span>}
                 </span>
-                {s.id === playId && <span className="eq" aria-label="En lecture"><i /><i /><i /></span>}
+                {s.id === playId && <span className="eq" aria-label={translate("En lecture", 'Now playing')}><i /><i /><i /></span>}
                 <FavButton on={favs.has(s.id)} onToggle={() => favs.toggle(s.id)} />
               </div>
             )}
@@ -219,9 +220,9 @@ export function LiveView({ api }: { api: Xtream }) {
           ) : (
             <div className="stage-empty">
               <Icon name="tv" size={30} />
-              <p>Choisissez une chaîne pour lancer la lecture</p>
+              <p>{translate('Choisissez une chaîne pour lancer la lecture', 'Choose a channel to start watching')}</p>
               <span className="hint">
-                <kbd>↑</kbd> <kbd>↓</kbd> choisir, <kbd>Entrée</kbd> lire, <kbd>F</kbd> plein écran
+                <kbd>↑</kbd> <kbd>↓</kbd> {translate('choisir,', 'select,')} <kbd>{translate('Entrée', 'Enter')}</kbd> {translate('lire,', 'play,')} <kbd>F</kbd> {translate('plein écran', 'full screen')}
               </span>
             </div>
           )}
@@ -276,7 +277,7 @@ function NativeStage({
         </div>
         <div className="now-actions">
           <button className="btn primary" onClick={() => onPlay(channel)}>
-            <Icon name="play" size={18} /> Regarder
+            <Icon name="play" size={18} /> {translate('Regarder', 'Watch')}
           </button>
           <FavButton on={favs.has(channel.id)} onToggle={() => favs.toggle(channel.id)} className="lg" />
         </div>
@@ -333,7 +334,7 @@ function Epg({ api, id }: { api: Xtream; id: number }) {
           <div className="progress">
             <div style={{ width: `${pct}%` }} />
           </div>
-          <span className="epg-time">encore {Math.max(1, Math.round((cur.end - now) / 60000))} min</span>
+          <span className="epg-time">{translate('encore ', '')}{Math.max(1, Math.round((cur.end - now) / 60000))}{translate(' min', ' min left')}</span>
           {cur.desc && <p>{cur.desc}</p>}
         </div>
       )}

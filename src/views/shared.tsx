@@ -1,3 +1,4 @@
+import { locale, translate } from '../lib/i18n';
 import { Icon } from '../components/Icon';
 import { FavButton, Img } from '../components/ui';
 
@@ -5,7 +6,7 @@ export type SortKey = 'added' | 'name' | 'rating';
 
 export function sortItems<T extends { name: string; rating: number }>(items: T[], key: SortKey, date: (x: T) => number) {
   const out = items.slice();
-  if (key === 'name') out.sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base', numeric: true }));
+  if (key === 'name') out.sort((a, b) => a.name.localeCompare(b.name, locale, { sensitivity: 'base', numeric: true }));
   else if (key === 'rating') out.sort((a, b) => b.rating - a.rating);
   else out.sort((a, b) => date(b) - date(a));
   return out;
@@ -13,10 +14,10 @@ export function sortItems<T extends { name: string; rating: number }>(items: T[]
 
 export function SortSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <select className="select" value={value} onChange={(e) => onChange(e.target.value)} aria-label="Trier">
-      <option value="added">Ajouts récents</option>
-      <option value="name">Titre de A à Z</option>
-      <option value="rating">Mieux notés</option>
+    <select className="select" value={value} onChange={(e) => onChange(e.target.value)} aria-label={translate("Trier", 'Sort')}>
+      <option value="added">{translate('Ajouts récents', 'Recently added')}</option>
+      <option value="name">{translate('Titre de A à Z', 'Title A–Z')}</option>
+      <option value="rating">{translate('Mieux notés', 'Top rated')}</option>
     </select>
   );
 }

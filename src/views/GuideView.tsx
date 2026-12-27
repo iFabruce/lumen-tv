@@ -1,3 +1,4 @@
+import { translate } from '../lib/i18n';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from 'react';
 import type { EpgItem, LiveStream, Xtream } from '../lib/xtream';
 import { clock, pretty, useAsync } from '../lib/hooks';
@@ -219,11 +220,11 @@ export function GuideView({ api }: { api: Xtream }) {
     <div className="guide">
       <header className="guide-top">
         <div className="guide-now">
-          <h1>{cur?.title ?? (channel ? pretty(channel.name) : 'Guide TV')}</h1>
+          <h1>{cur?.title ?? (channel ? pretty(channel.name) : translate('Guide TV', 'TV guide'))}</h1>
           <p className="hero-meta">
             {cur && channel && <span>{pretty(channel.name)}</span>}
-            {cur && <span>{`${dayLabel(cur.start)}, ${clock(cur.start)} à ${clock(cur.end)}`}</span>}
-            {reminded && <span className="guide-do">Rappel activé</span>}
+            {cur && <span>{translate(`${dayLabel(cur.start)}, ${clock(cur.start)} à ${clock(cur.end)}`, `${dayLabel(cur.start)}, ${clock(cur.start)} to ${clock(cur.end)}`)}</span>}
+            {reminded && <span className="guide-do">{translate('Rappel activé', 'Reminder set')}</span>}
           </p>
           <p className="guide-desc">{cur?.desc}</p>
         </div>
@@ -231,15 +232,15 @@ export function GuideView({ api }: { api: Xtream }) {
           <select
             className="select"
             value={cat}
-            aria-label="Chaînes affichées"
+            aria-label={translate("Chaînes affichées", 'Channels shown')}
             onChange={(e) => {
               setCat(e.target.value);
               setCursor((c) => ({ ...c, r: 0 }));
               box.current?.scrollTo({ top: 0 });
             }}
           >
-            {mine.length > 0 && <option value={MINE}>Mes chaînes</option>}
-            <option value={ALL}>Toutes les chaînes</option>
+            {mine.length > 0 && <option value={MINE}>{translate('Mes chaînes', 'My channels')}</option>}
+            <option value={ALL}>{translate('Toutes les chaînes', 'All channels')}</option>
             {cats.data?.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -247,13 +248,13 @@ export function GuideView({ api }: { api: Xtream }) {
             ))}
           </select>
           <button className={`chip ${start === floor(now) ? 'active' : ''}`} onClick={() => jump(Date.now())}>
-            Maintenant
+            {translate('Maintenant', 'Now')}
           </button>
           <button className={`chip ${start === floor(tonight()) && start !== floor(now) ? 'active' : ''}`} onClick={() => jump(tonight())}>
-            Ce soir
+            {translate('Ce soir', 'Tonight')}
           </button>
           <button className="chip" onClick={() => setListOpen(true)}>
-            <Icon name="bell" size={16} /> Rappels{reminders.length ? ` (${reminders.length})` : ''}
+            <Icon name="bell" size={16} /> {translate('Rappels', 'Reminders')}{reminders.length ? ` (${reminders.length})` : ''}
           </button>
         </div>
       </header>
@@ -274,10 +275,10 @@ export function GuideView({ api }: { api: Xtream }) {
         onFocus={() => (inside.current = true)}
         onBlur={(e) => (inside.current = !e.relatedTarget && document.visibilityState === 'visible' && inside.current)}
         role="grid"
-        aria-label="Guide des programmes"
+        aria-label={translate("Guide des programmes", 'TV guide')}
         aria-rowcount={rows.length}
       >
-        {ready && rows.length === 0 && <Empty icon="guide" title="Aucune chaîne ici" text="Choisissez une autre catégorie." />}
+        {ready && rows.length === 0 && <Empty icon="guide" title={translate("Aucune chaîne ici", 'No channels here')} text={translate("Choisissez une autre catégorie.", 'Choose another category.')} />}
         <div style={{ height: rows.length * ROW, position: 'relative' }}>
           {shown.map((r) => {
             const c = rows[r];
@@ -298,7 +299,7 @@ export function GuideView({ api }: { api: Xtream }) {
                   style={{ left: head + (s - start) * px, width: Math.max(4, (e - s) * px - 3) }}
                   onFocus={() => (cursor.r !== r || cursor.t < s || cursor.t >= e) && setCursor({ r, t: s })}
                   onClick={() => press(c, p)}
-                  aria-label={p ? `${pretty(c.name)}, ${p.title}, ${whenLabel(p.start)}${bell ? ', rappel activé' : ''}` : `${pretty(c.name)}, regarder`}
+                  aria-label={p ? `${pretty(c.name)}, ${p.title}, ${whenLabel(p.start)}${bell ? translate(', rappel activé', ', reminder set') : ''}` : `${pretty(c.name)}, regarder`}
                 >
                   <b>
                     {bell && <Icon name="bell" size={13} filled />}
@@ -334,10 +335,10 @@ export function GuideView({ api }: { api: Xtream }) {
 function RemindersSheet({ onClose }: { onClose: () => void }) {
   const [list] = useStore(remindersStore);
   return (
-    <Modal onClose={onClose} className="reminders" label="Rappels">
-      <h2>Rappels</h2>
+    <Modal onClose={onClose} className="reminders" label={translate("Rappels", 'Reminders')}>
+      <h2>{translate('Rappels', 'Reminders')}</h2>
       {list.length === 0 ? (
-        <Empty icon="bell" title="Aucun rappel" text="Dans le guide, choisissez une émission à venir et appuyez sur OK. Vous serez prévenu 5 minutes avant." />
+        <Empty icon="bell" title={translate("Aucun rappel", 'No reminders')} text={translate("Dans le guide, choisissez une émission à venir et appuyez sur OK. Vous serez prévenu 5 minutes avant.", 'Select an upcoming show in the guide and press OK. You’ll get a reminder 5 minutes before it starts.')} />
       ) : (
         <ul>
           {list.map((r) => (
@@ -346,8 +347,8 @@ function RemindersSheet({ onClose }: { onClose: () => void }) {
                 <b>{r.title}</b>
                 <span>{`${r.channel}, ${whenLabel(r.start)}`}</span>
               </div>
-              <button className="btn" onClick={() => removeReminder(r.id)} aria-label={`Retirer le rappel ${r.title}`}>
-                Retirer
+              <button className="btn" onClick={() => removeReminder(r.id)} aria-label={translate(`Retirer le rappel ${r.title}`, `Remove reminder for ${r.title}`)}>
+                {translate('Retirer', 'Remove')}
               </button>
             </li>
           ))}
