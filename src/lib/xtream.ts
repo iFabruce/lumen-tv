@@ -9,6 +9,8 @@ export interface Category {
   name: string;
 }
 export interface LiveStream {
+  /** HLS manifest detected by content, including extensionless links. */
+  hls?: boolean;
   id: number;
   num: number;
   name: string;

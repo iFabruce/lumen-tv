@@ -18,8 +18,7 @@
     <string name="lumen_replay_unavailable_nyour_provider_no_longer_offers_it_">"Rediffusion indisponible\nVotre fournisseur ne la propose plus. Retour pour quitter"</string>
     <string name="lumen_channel_unavailable_npress_ok_to_retry_or_up_down_to_c">"Chaîne indisponible\nOK pour réessayer, haut ou bas pour changer de chaîne"</string>
     <string name="lumen_playback_failed_0_npress_back_to_exit">"Lecture impossible (%1$s)\nRetour pour quitter"</string>
-    <string name="lumen_">"encore "</string>
-    <string name="lumen_min_left">" min"</string>
+    <string name="lumen_minutes_remaining">"encore %1$d min"</string>
     <string name="lumen_audio_and_subtitles">"Langue et sous-titres"</string>
     <string name="lumen_invalid_request">"Requête invalide"</string>
     <string name="lumen_forbidden">"Refusé"</string>

@@ -4,7 +4,7 @@ export function resolveLanguage(device: string) {
   return supported.includes(code) ? code : 'en';
 }
 
-const device = globalThis.navigator?.language || 'en';
+const device = (globalThis.navigator?.language || 'en').replace(/_/g, '-');
 export const language = resolveLanguage(device);
 export const locale = device.toLowerCase().split('-')[0] === language ? device : language;
 

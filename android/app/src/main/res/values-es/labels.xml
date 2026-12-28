@@ -18,8 +18,7 @@
     <string name="lumen_replay_unavailable_nyour_provider_no_longer_offers_it_">"Repetición no disponible. Pulsa Atrás para salir."</string>
     <string name="lumen_channel_unavailable_npress_ok_to_retry_or_up_down_to_c">"Canal no disponible. OK para reintentar, arriba o abajo para cambiar."</string>
     <string name="lumen_playback_failed_0_npress_back_to_exit">"Error de reproducción (%1$s). Pulsa Atrás para salir."</string>
-    <string name="lumen_">""</string>
-    <string name="lumen_min_left">" min restantes"</string>
+    <string name="lumen_minutes_remaining">"%1$d min restantes"</string>
     <string name="lumen_audio_and_subtitles">"Audio y subtítulos"</string>
     <string name="lumen_invalid_request">"Solicitud no válida"</string>
     <string name="lumen_forbidden">"Prohibido"</string>

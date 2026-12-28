@@ -31,7 +31,7 @@ export class Portal extends LiveOnly {
   private channels?: Promise<LiveStream[]>;
   private commands = new Map<number, string>();
   private groups = new Map<string, string>();
-  private links = new Map<number, string>();
+  private selected?: { id: number; url: string };
 
   private async request<T>(action: string, token = '', params: Record<string, string> = {}): Promise<T> {
     const url = new URL(this.acc.server);
@@ -112,19 +112,18 @@ export class Portal extends LiveOnly {
     });
     const url = httpUrl(String(result.cmd || '').replace(/^(ffmpeg|auto|ffrt)\s+/i, ''));
     if (!url) throw new Error(translate('Impossible d’ouvrir la chaîne.', 'Could not open channel.'));
-    this.links.clear();
-    this.links.set(id, url);
+    this.selected = { id, url };
     return url;
   }
 
   override liveUrl(id: number) {
-    return this.links.get(id) ?? '';
+    return this.selected?.id === id ? this.selected.url : '';
   }
 
   override async refresh() {
     this.channels = this.session = undefined;
     this.commands.clear();
-    this.links.clear();
+    this.selected = undefined;
     await this.liveStreams();
   }
 }

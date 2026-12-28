@@ -18,8 +18,7 @@
     <string name="lumen_replay_unavailable_nyour_provider_no_longer_offers_it_">"الإعادة غير متاحة. اضغط رجوع للخروج."</string>
     <string name="lumen_channel_unavailable_npress_ok_to_retry_or_up_down_to_c">"القناة غير متاحة. اضغط موافق للمحاولة أو أعلى وأسفل لتغيير القناة."</string>
     <string name="lumen_playback_failed_0_npress_back_to_exit">"فشل التشغيل (%1$s). اضغط رجوع للخروج."</string>
-    <string name="lumen_">""</string>
-    <string name="lumen_min_left">" د متبقية"</string>
+    <string name="lumen_minutes_remaining">"%1$d د متبقية"</string>
     <string name="lumen_audio_and_subtitles">"الصوت والترجمة"</string>
     <string name="lumen_invalid_request">"طلب غير صالح"</string>
     <string name="lumen_forbidden">"محظور"</string>

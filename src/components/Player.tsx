@@ -15,6 +15,7 @@ export interface PlayerProps {
   /** Upstream URLs, tried in order: the next one is a fallback. */
   sources: string[];
   live?: boolean;
+  hlsStream?: boolean;
   title?: string;
   subtitle?: string;
   startAt?: number;
@@ -83,6 +84,7 @@ function mediaErrorText(err: MediaError | null) {
 export function Player({
   sources,
   live,
+  hlsStream,
   title,
   subtitle,
   startAt,
@@ -262,7 +264,7 @@ export function Player({
       };
 
       try {
-        if (/\.m3u8?$/.test(path)) {
+        if (hlsStream || /\.m3u8?$/.test(path)) {
           const { default: Hls } = await import('hls.js');
           if (stale()) return;
           if (!Hls.isSupported()) {
@@ -468,7 +470,8 @@ export function Player({
     // Watchdog: last resort when nothing above noticed. The live loader reconnects by itself first.
     const watchdog = window.setInterval(() => {
       if (video.paused || video.seeking || Date.now() - startedAt < 10000) return;
-      const limit = !live ? 25000 : sources[idx].includes('.m3u8') ? 20000 : 30000;
+      const hls = hlsStream || sources[idx].includes('.m3u8');
+      const limit = !live ? 25000 : hls ? 20000 : 30000;
       if (Date.now() - Math.max(lastProgress, startedAt) > limit) fail(translate('Le flux ne répond plus', 'Stream stopped responding'));
     }, 2000);
 

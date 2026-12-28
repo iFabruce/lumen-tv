@@ -18,8 +18,7 @@
     <string name="lumen_replay_unavailable_nyour_provider_no_longer_offers_it_">"回放已下架，请按返回退出。"</string>
     <string name="lumen_channel_unavailable_npress_ok_to_retry_or_up_down_to_c">"频道不可用。按确定重试，按上下键换台。"</string>
     <string name="lumen_playback_failed_0_npress_back_to_exit">"播放失败 (%1$s)，请按返回退出。"</string>
-    <string name="lumen_">""</string>
-    <string name="lumen_min_left">" 分钟后结束"</string>
+    <string name="lumen_minutes_remaining">"%1$d 分钟后结束"</string>
     <string name="lumen_audio_and_subtitles">"音频和字幕"</string>
     <string name="lumen_invalid_request">"请求无效"</string>
     <string name="lumen_forbidden">"禁止访问"</string>

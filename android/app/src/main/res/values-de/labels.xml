@@ -18,8 +18,7 @@
     <string name="lumen_replay_unavailable_nyour_provider_no_longer_offers_it_">"Wiederholung nicht verfügbar. Zurück zum Beenden."</string>
     <string name="lumen_channel_unavailable_npress_ok_to_retry_or_up_down_to_c">"Sender nicht verfügbar. OK zum Wiederholen, oben oder unten zum Wechseln."</string>
     <string name="lumen_playback_failed_0_npress_back_to_exit">"Wiedergabefehler (%1$s). Zurück zum Beenden."</string>
-    <string name="lumen_">""</string>
-    <string name="lumen_min_left">" Min. übrig"</string>
+    <string name="lumen_minutes_remaining">"%1$d Min. übrig"</string>
     <string name="lumen_audio_and_subtitles">"Ton und Untertitel"</string>
     <string name="lumen_invalid_request">"Ungültige Anfrage"</string>
     <string name="lumen_forbidden">"Zugriff verweigert"</string>

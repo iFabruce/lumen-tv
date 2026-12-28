@@ -1,4 +1,5 @@
 // Playing a channel, shared by the home page, the guide and the channel list.
+import { Portal } from './portal';
 import { isNative, playNative, windowAround } from './native';
 import { createStore, settingsStore } from './storage';
 import type { LiveStream, Xtream } from './xtream';
@@ -34,7 +35,7 @@ export function playLiveNative(
       index: w.index,
       items: w.items.map((c) => {
         const [url, fallback] = liveUrls(api, c.id);
-        return { id: c.id, url, fallback, title: c.name, subtitle: [c.num || '', category(c.cat)].filter(Boolean).join('  ·  ') };
+        return { id: c.id, url, fallback, hls: c.hls, resolveOnZap: api instanceof Portal, title: c.name, subtitle: [c.num || '', category(c.cat)].filter(Boolean).join('  ·  ') };
       }),
     },
     (r) => {
@@ -43,5 +44,6 @@ export function playLiveNative(
       addRecent(api.acc.id, last.id);
       onEnd?.(last);
     },
+    api instanceof Portal ? (id) => api.prepare(id) : undefined,
   );
 }

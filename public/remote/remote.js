@@ -1,5 +1,5 @@
 // Phone remote. The same page runs in two places:
-// - in the phone's browser, served by the TV (QR deviceLanguage): requests go to the TV itself;
+// - in the phone's browser, served by the TV (QR code): requests go to the TV itself;
 // - in the Lumen app on Android (window.LumenRemote): the app finds the TV and does speech recognition.
 (() => {
   const codes = ['es', 'pt', 'de', 'it', 'zh', 'hi', 'ar'];

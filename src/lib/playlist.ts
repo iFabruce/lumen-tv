@@ -25,12 +25,12 @@ function channelId(key: string) {
 }
 
 export function parsePlaylist(text: string, base?: string): Channel[] {
-  const lines = text.trim().split(/\r?\n/);
+  const lines = text.trim().split(/\r\n?|\n/);
   const invalid = () => new Error(translate('Aucune chaîne HTTP ou HTTPS dans cette liste.', 'No HTTP or HTTPS channels found in this playlist.'));
   if (lines[0].startsWith('<') || text.includes('\0')) throw invalid();
   if (lines.some((line) => /^#EXT-X-(STREAM-INF|TARGETDURATION|MEDIA-SEQUENCE|PART):/i.test(line))) {
     if (!base) throw new Error(translate('Pour une diffusion HLS, utilisez son URL.', 'For an HLS stream, enter its URL.'));
-    return [{ id: 1, name: new URL(base).hostname, url: base, icon: '', num: 1, cat: '', archive: 0 }];
+    return [{ id: 1, name: new URL(base).hostname, url: base, hls: true, icon: '', num: 1, cat: '', archive: 0 }];
   }
 
   const channels: Channel[] = [];
@@ -53,7 +53,8 @@ export function parsePlaylist(text: string, base?: string): Channel[] {
     if (line.startsWith('#')) continue;
     const url = /^(?:[^\s<>]+)$/.test(line) ? httpUrl(line, base) : '';
     if (url && (title || meta['tvg-name'] || /^https?:\/\//i.test(line))) {
-      const num = Number(meta['tvg-chno']) || channels.length + 1;
+      const requested = Number(meta['tvg-chno']);
+      const num = Number.isSafeInteger(requested) && requested > 0 ? requested : channels.length + 1;
       const name = title || meta['tvg-name'] || new URL(url).hostname + ' ' + num;
       const cat = meta['group-title'] || '';
       const identity = meta['tvg-id'] || cat + '|' + name;
@@ -61,7 +62,8 @@ export function parsePlaylist(text: string, base?: string): Channel[] {
       if (ids.has(id)) id = channelId(identity + '|' + new URL(url).pathname);
       while (ids.has(id)) id = (id % 0x7fffffff) + 1;
       ids.add(id);
-      channels.push({ id, num, name, cat, url, icon: meta['tvg-logo'] ? httpUrl(meta['tvg-logo'], base) : '', archive: 0 });
+      const hls = /[?&](output|format)=(m3u8|hls)(&|$)/i.test(url);
+      channels.push({ id, num, name, cat, url, hls, icon: meta['tvg-logo'] ? httpUrl(meta['tvg-logo'], base) : '', archive: 0 });
     }
     title = '';
     meta = {};
@@ -73,21 +75,47 @@ export function parsePlaylist(text: string, base?: string): Channel[] {
 const MAX_SIZE = 32 * 1024 * 1024;
 const tooLarge = () => new Error(translate('Fichier trop volumineux (32 Mo maximum).', 'File too large (32 MB maximum).'));
 
+// Enforce the byte limit even when a playlist is compressed or sent in chunks.
+async function readPlaylist(response: Response) {
+  const reader = response.body?.getReader();
+  if (!reader) {
+    const blob = await response.blob();
+    if (blob.size > MAX_SIZE) throw tooLarge();
+    return blob.text();
+  }
+  const decoder = new TextDecoder();
+  let size = 0;
+  const parts: string[] = [];
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_SIZE) {
+      await reader.cancel().catch(() => {});
+      throw tooLarge();
+    }
+    parts.push(decoder.decode(value, { stream: true }));
+  }
+  return parts.join('') + decoder.decode();
+}
+
 async function download(url: string) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 30000);
   try {
     const response = await fetch(proxied(url) + '&playlist=1', { cache: 'no-store', signal: controller.signal });
     if (!response.ok) throw new Error('HTTP ' + response.status);
-    if (Number(response.headers.get('content-length')) > MAX_SIZE) throw tooLarge();
-    const text = await response.text();
-    if (text.length > MAX_SIZE) throw tooLarge();
+    if (Number(response.headers.get('content-length')) > MAX_SIZE) {
+      controller.abort();
+      throw tooLarge();
+    }
+    const text = await readPlaylist(response);
     return parsePlaylist(text, response.headers.get('X-Playlist-Base') || url);
   } catch (error) {
     if (error instanceof Error && error.message.startsWith('HTTP ')) {
       throw new Error(translate('Liste inaccessible', 'Could not load playlist') + ' (' + error.message + ')');
     }
-    if (error instanceof TypeError || controller.signal.aborted) throw new Error(translate('Liste inaccessible', 'Could not load playlist'));
+    if (error instanceof TypeError || (error instanceof Error && error.name === 'AbortError')) throw new Error(translate('Liste inaccessible', 'Could not load playlist'));
     throw error;
   } finally {
     clearTimeout(timer);

@@ -18,8 +18,7 @@
     <string name="lumen_replay_unavailable_nyour_provider_no_longer_offers_it_">"Replay unavailable\nYour provider no longer offers it. Press Back to exit."</string>
     <string name="lumen_channel_unavailable_npress_ok_to_retry_or_up_down_to_c">"Channel unavailable\nPress OK to retry or Up/Down to change channels"</string>
     <string name="lumen_playback_failed_0_npress_back_to_exit">"Playback failed (%1$s)\nPress Back to exit"</string>
-    <string name="lumen_">""</string>
-    <string name="lumen_min_left">" min left"</string>
+    <string name="lumen_minutes_remaining">"%1$d min left"</string>
     <string name="lumen_audio_and_subtitles">"Audio and subtitles"</string>
     <string name="lumen_invalid_request">"Invalid request"</string>
     <string name="lumen_forbidden">"Forbidden"</string>

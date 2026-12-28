@@ -1,8 +1,7 @@
 import { Portal } from '../lib/portal';
 import { toast } from '../lib/toast';
-import { useRef } from 'react';
 import { locale, translate } from '../lib/i18n';
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import type { EpgItem, LiveStream, Xtream } from '../lib/xtream';
 import { clock, isTyping, matcher, norm, pretty, useAsync } from '../lib/hooks';
 import { settingsStore, useFavs, useStore, useUi } from '../lib/storage';
@@ -10,7 +9,7 @@ import { Player } from '../components/Player';
 import { VirtualGrid } from '../components/VirtualGrid';
 import { CategoryPanel, Empty, ErrorState, FavButton, Img, SearchBox, type CatItem } from '../components/ui';
 import { Icon } from '../components/Icon';
-import { isNative, isTv } from '../lib/native';
+import { bridge, isNative, isTv } from '../lib/native';
 import { addRecent, liveUrls, playLiveNative } from '../lib/live';
 import { focusSoon, useRequest } from '../lib/voice';
 
@@ -74,7 +73,8 @@ export function LiveView({ api }: { api: Xtream }) {
       try {
         await api.prepare(s.id);
         if (ticket !== selection.current) return;
-        from = [s];
+        // Older TV APKs cannot request fresh links when changing channels.
+        if (!bridge?.channelLink) from = [s];
       } catch (error) {
         if (ticket === selection.current) toast((error as Error).message, 'alert');
         return;
@@ -240,6 +240,7 @@ export function LiveView({ api }: { api: Xtream }) {
           ) : playing ? (
             <Player
               sources={sources}
+              hlsStream={playing.hls}
               live
               title={playing.name}
               subtitle={catName.get(playing.cat)}
