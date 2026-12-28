@@ -18,7 +18,7 @@ jobs:
           - os: ubuntu-latest
             target: linux
             extension: AppImage
-          - os: macos-latest
+          - os: macos-15
             target: mac
             extension: dmg
     runs-on: ${{ matrix.os }}
