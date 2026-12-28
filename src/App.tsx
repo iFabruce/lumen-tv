@@ -20,7 +20,7 @@ import { RemotePairing } from './views/RemotePairing';
 import { SettingsModal } from './views/Settings';
 import { setVoiceHost, type Tab } from './lib/voice';
 import { updateStore } from './lib/update';
-import { bridge, isNative, isTv } from './lib/native';
+import { bridge, isNative, isTv, updater } from './lib/native';
 import { enterPage } from './lib/tv';
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -97,7 +97,7 @@ function Shell({ api }: { api: Xtream }) {
           ))}
         </div>
         {update.state === 'ready' && (
-          <button className="rail-btn update" aria-label={translate("Mettre à jour", 'Update')} onClick={() => bridge!.installUpdate()}>
+          <button className="rail-btn update" aria-label={translate("Mettre à jour", 'Update')} onClick={() => updater!.installUpdate()}>
             <Icon name="download" size={22} />
             <span>{translate('Mettre à jour', 'Update')}</span>
           </button>

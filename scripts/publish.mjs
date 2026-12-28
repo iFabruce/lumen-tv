@@ -1,5 +1,5 @@
-// Publishes the two APKs and the Windows installer of release/ together: installed Android apps
-// find the APKs by themselves (Updater.kt), so every release must carry them.
+// Publishes the two APKs and the Windows, Linux and macOS apps of release/ together: installed apps
+// look for theirs in the latest release (Updater.kt, desktop/updater.mjs), so every release must carry them all.
 // Usage: npm run publish-apk -- "Ce qui change, en une phrase"
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -39,9 +39,20 @@ for (const a of APPS) {
 const { version } = APPS[0];
 if (APPS.some((a) => a.version !== version)) fail('Les deux APK n’ont pas la même version : relancez npm run apk');
 
-const exe = join(root, 'release/desktop/Lumen-Setup.exe');
-const built = join(root, 'release/desktop/win-unpacked/resources/app.asar');
-if (!existsSync(exe) || !readFileSync(built).includes(`"version": "${version}"`)) fail(`Installateur Windows absent ou d’une autre version que ${version} : lancez npm run exe`);
+// electron-builder writes a manifest beside each app: installed copies refuse a file that does not match it.
+const DESKTOP = [
+  { file: 'Lumen-Setup.exe', manifest: 'latest.yml', how: 'lancez npm run exe' },
+  { file: `Lumen-${version}-x86_64.AppImage`, manifest: 'latest-linux.yml', how: 'copiez ici les fichiers « Lumen-linux » du workflow GitHub desktop.yml' },
+  { file: `Lumen-${version}-arm64.dmg`, manifest: 'latest-mac.yml', how: 'copiez ici les fichiers « Lumen-mac » du workflow GitHub desktop.yml' },
+];
+const desktop = DESKTOP.flatMap(({ file, manifest, how }) => {
+  const paths = [file, manifest].map((f) => join(root, 'release/desktop', f));
+  if (!paths.every((p) => existsSync(p))) fail(`release/desktop : ${file} ou ${manifest} manquant, ${how}`);
+  const info = readFileSync(paths[1], 'utf8');
+  const sha = createHash('sha512').update(readFileSync(paths[0])).digest('base64');
+  if (!info.split(/\r?\n/).includes(`version: ${version}`) || !info.includes(sha)) fail(`${manifest} ne correspond pas à ${file} ${version} : ${how}`);
+  return paths;
+});
 
 const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' }).trim();
 const tag = `v${version}`;
@@ -62,4 +73,4 @@ const files = APPS.flatMap((a) => {
   writeFileSync(manifest, JSON.stringify(info, null, 2));
   return [a.path, manifest];
 });
-console.log(gh('release', 'create', tag, ...files, exe, '--repo', REPO, '--target', 'main', '--title', `Lumen ${version}`, '--notes', notes, '--latest'));
+console.log(gh('release', 'create', tag, ...files, ...desktop, '--repo', REPO, '--target', 'main', '--title', `Lumen ${version}`, '--notes', notes, '--latest'));

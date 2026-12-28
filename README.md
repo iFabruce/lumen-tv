@@ -37,6 +37,8 @@ Download the file for your device from the [latest release](https://github.com/i
 | Android TV, Google TV, Android tablet or phone | `Lumen-TV.apk` |
 | Android phone as a TV remote | `Lumen-Telecommande.apk` |
 
+On Windows and Linux, versions after 1.9.0 update themselves. On macOS, Lumen tells you when a new version is available.
+
 The Windows installer is unsigned. If Windows shows a warning, select **More info**, then **Run anyway**.
 
 ## Features
@@ -70,7 +72,7 @@ Imported playlists, stream links and provider-issued portal identifiers are stor
 
 The home screen fetches public movie charts from [Apple](https://www.apple.com/legal/privacy/) and [Cinemeta](https://www.stremio.com/privacy) and matches titles against your catalog locally. Those services receive your IP address when Lumen requests the charts. Lumen does not send them your IPTV credentials or viewing history.
 
-On Android, Lumen checks [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) for updates. The phone remote sends commands to your paired TV over the local network. When you use voice commands, your phone’s speech recognition service may process audio online under its own privacy policy.
+On Android and desktop, Lumen checks [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) for updates. The phone remote sends commands to your paired TV over the local network. When you use voice commands, your phone’s speech recognition service may process audio online under its own privacy policy.
 
 ## Desktop builds
 

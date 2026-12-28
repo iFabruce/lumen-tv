@@ -2,12 +2,14 @@
 import { app, BrowserWindow, dialog, Menu, session, shell } from 'electron';
 import { once } from 'node:events';
 import { join } from 'node:path';
+import { startUpdater } from './updater.mjs';
 
 // Fixed port: favourites and progress are stored per address, so a new port would lose them.
 // Not 5174, so that `npm start` can run at the same time.
 const PORT = '51740';
 const URL_APP = `http://127.0.0.1:${PORT}`;
 let win;
+let updates = false;
 
 function openWindow() {
   win = new BrowserWindow({
@@ -17,7 +19,10 @@ function openWindow() {
     minHeight: 500,
     title: 'Lumen',
     backgroundColor: '#07060d',
-    webPreferences: { autoplayPolicy: 'no-user-gesture-required' },
+    webPreferences: {
+      autoplayPolicy: 'no-user-gesture-required',
+      ...(updates && { preload: join(import.meta.dirname, 'preload.cjs') }),
+    },
   });
   // The window only ever shows Lumen; web links go to the default browser.
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -46,6 +51,7 @@ async function start() {
     dialog.showErrorBox(french ? 'Lumen ne peut pas démarrer' : 'Lumen can’t start', why);
     return app.quit();
   }
+  updates = startUpdater();
   openWindow();
 }
 

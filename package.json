@@ -32,11 +32,7 @@
     "demo": "node scripts/demo-server.mjs"
   },
   "dependencies": {
-    "hls.js": "^1.7.4",
-    "mpegts.js": "^1.8.2",
-    "qrcode-generator": "^2.0.4",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
@@ -45,6 +41,11 @@
     "@vitejs/plugin-react": "^6.3.0",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
+    "hls.js": "^1.7.4",
+    "mpegts.js": "^1.8.2",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"
   },
@@ -57,9 +58,9 @@
       "desktop/**",
       "server/**",
       "dist/**",
-      "package.json",
-      "!node_modules/**"
+      "package.json"
     ],
+    "publish": { "provider": "github", "owner": "iFabruce", "repo": "lumen-tv" },
     "electronLanguages": ["fr", "en-US", "es", "pt-BR", "pt-PT", "it", "de", "zh-CN", "ar", "hi"],
     "icon": "desktop/icon.png",
     "linux": { "category": "AudioVideo", "artifactName": "Lumen-${version}-${arch}.${ext}" },

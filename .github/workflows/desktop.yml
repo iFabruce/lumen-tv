@@ -39,6 +39,8 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Lumen-${{ matrix.target }}
-          path: release/desktop/*.${{ matrix.extension }}
+          path: |
+            release/desktop/*.${{ matrix.extension }}
+            release/desktop/latest-${{ matrix.target }}.yml
           if-no-files-found: error
           compression-level: 0

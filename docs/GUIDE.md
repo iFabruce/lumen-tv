@@ -37,9 +37,9 @@ L’installateur est créé dans `release/desktop/Lumen-Setup.exe`. Il s’insta
 - C’est la version navigateur dans sa propre fenêtre (Electron), avec son serveur local intégré sur le port 51740.
 - Le compte est enregistré dans `%APPDATA%/Lumen/data/accounts.json`, non chiffré, comme dans la version navigateur. Il n’est jamais inclus dans l’installateur.
 - L’installateur n’est pas signé : Windows peut afficher « Windows a protégé votre ordinateur ». Choisir « Informations complémentaires », puis « Exécuter quand même ».
-- Pas de mise à jour automatique : augmenter `version` dans `package.json`, relancer `npm run exe` et installer par-dessus.
+- Les nouvelles versions s’installent seules : voir [Mises à jour automatiques](#mises-à-jour-automatiques).
 
-Code : `desktop/main.mjs`.
+Code : `desktop/main.mjs`, `desktop/updater.mjs`.
 
 ## Application Android TV (APK)
 
@@ -119,14 +119,23 @@ Code : `Reminders.kt`, `src/lib/reminders.ts`, `src/views/GuideView.tsx`.
 
 Lumen cherche une nouvelle version toutes les 6 heures sur [iFabruce/lumen-tv](https://github.com/iFabruce/lumen-tv), dans la dernière version publiée. Quand une version est prête, Lumen propose « Mettre à jour » : un appui suffit, puis on rouvre l’app. Android 12 et plus : elle s’installe aussi en silence en quittant l’app. Android demande une seule fois d’autoriser Lumen à installer des applications.
 
+Sur ordinateur, même principe : recherche au démarrage puis toutes les 6 heures.
+
+- **Windows et Linux (AppImage)** : la version est téléchargée, puis « Mettre à jour » l’installe et relance Lumen. Sinon, elle s’installe en quittant l’app.
+- **macOS** : l’app n’étant pas signée, macOS refuse de la remplacer automatiquement. Lumen prévient et ouvre la page de téléchargement.
+- Une version sans cette fonction (1.9.0 et avant) doit être remplacée une dernière fois à la main.
+
+Le réglage « Mise à jour automatique » coupe la recherche et l’installation en quittant ; « Rechercher » reste possible.
+
 Publier une version :
 
 1. Augmenter `versionCode` et `versionName` dans `android/app/build.gradle.kts`, et `version` dans `package.json`.
 2. Compléter `CHANGELOG.md`, puis pousser sur `main`.
 3. `npm run apk` et `npm run exe`
-4. `npm run publish-apk -- "Ce qui change, en une phrase"`
+4. Télécharger `Lumen-linux` et `Lumen-mac` depuis le workflow GitHub `desktop.yml` du même commit, et mettre leur contenu dans `release/desktop`.
+5. `npm run publish-apk -- "Ce qui change, en une phrase"`
 
-Protections : HTTPS, adresse du dépôt imposée, empreinte SHA-256, même application et version supérieure. Android refuse en plus tout APK qui n’est pas signé avec la même clé.
+Protections : HTTPS, adresse du dépôt imposée, empreinte SHA-256, même application et version supérieure. Android refuse en plus tout APK qui n’est pas signé avec la même clé. Sur ordinateur, l’empreinte SHA-512 des fichiers `latest*.yml` est vérifiée, mais l’app n’est pas signée : la sécurité repose sur le compte GitHub. Si l’installateur est signé après sa création, `latest.yml` doit être régénéré avec la nouvelle empreinte.
 
 ## Pourquoi un petit serveur Node ?
 

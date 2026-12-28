@@ -6,8 +6,8 @@ import { useAsync } from '../lib/hooks';
 import { accountsStore, settingsStore, useStore } from '../lib/storage';
 import { Modal } from '../components/ui';
 import { Icon } from '../components/Icon';
-import { bridge, isNative, isTv } from '../lib/native';
-import { updateStore, type UpdateState } from '../lib/update';
+import { bridge, isNative, isTv, updater } from '../lib/native';
+import { manualText, updateStore, type UpdateState } from '../lib/update';
 import { RemotePairing } from './RemotePairing';
 
 const UPDATE_TEXT: Record<UpdateState['state'], (u: UpdateState) => string> = {
@@ -15,8 +15,8 @@ const UPDATE_TEXT: Record<UpdateState['state'], (u: UpdateState) => string> = {
   checking: () => translate('Recherche…', 'Checking…'),
   latest: () => translate('Vous avez la dernière version.', 'You have the latest version.'),
   downloading: (u) => translate(`Téléchargement de la version ${u.version} : ${u.progress ?? 0} %`, "Downloading version {0}: {1}%", u.version, u.progress ?? 0),
-  ready: (u) => translate(`La version ${u.version} est prête.${u.notes ? ' ' + u.notes : ''}`, "Version {0} is ready.{1}", u.version, u.notes ? ' ' + u.notes : ''),
-  installing: () => translate('Installation. Lumen se ferme : rouvrez-la dans un instant.', 'Installing. Lumen will close. Reopen it in a moment.'),
+  ready: (u) => u.manual ? `${translate(`La version ${u.version} est disponible.`, 'Version {0} is available.', u.version)} ${manualText()}` : translate(`La version ${u.version} est prête.${u.notes ? ' ' + u.notes : ''}`, "Version {0} is ready.{1}", u.version, u.notes ? ' ' + u.notes : ''),
+  installing: () => !bridge ? translate('Installation. Lumen va redémarrer.', 'Installing. Lumen will restart.') : translate('Installation. Lumen se ferme : rouvrez-la dans un instant.', 'Installing. Lumen will close. Reopen it in a moment.'),
   permission: () => translate('Autorisez Lumen à installer des applications, puis réessayez.', 'Allow Lumen to install apps, then try again.'),
   error: () => translate('Mise à jour impossible. Vérifiez la connexion Internet.', 'Update failed. Check your internet connection.'),
 };
@@ -31,7 +31,7 @@ export function SettingsModal({ api, onClose }: { api: Xtream; onClose: () => vo
   const [forgotten, setForgotten] = useState(false);
   const [leveling, setLeveling] = useState(() => bridge?.leveler() ?? 'NORMAL');
   const [update] = useStore(updateStore);
-  const [auto, setAuto] = useState(() => !!bridge?.autoUpdate());
+  const [auto, setAuto] = useState(() => !!updater?.autoUpdate());
   const u = auth.data?.user_info;
   const exp = u?.exp_date ? new Date(Number(u.exp_date) * 1000) : null;
   const days = exp ? Math.ceil((exp.getTime() - Date.now()) / 86400e3) : null;
@@ -170,29 +170,29 @@ export function SettingsModal({ api, onClose }: { api: Xtream; onClose: () => vo
         )}
       </section>
 
-      {isNative && (
+      {updater && (
         <section className="set-section">
           <h3>{translate('Mises à jour', 'Updates')}</h3>
           <Toggle
             title={translate("Mise à jour automatique", 'Automatic updates')}
-            text={translate("Lumen télécharge les nouvelles versions et les installe elle-même. Rien à chercher ni à réinstaller.", 'Lumen downloads and installs new versions automatically.')}
+            text={updater.manualUpdate ? translate('Lumen vous prévient quand une nouvelle version existe.', 'Lumen tells you when a new version is available.') : translate("Lumen télécharge les nouvelles versions et les installe elle-même. Rien à chercher ni à réinstaller.", 'Lumen downloads and installs new versions automatically.')}
             on={auto}
             onChange={(on) => {
-              bridge!.setAutoUpdate(on);
+              updater!.setAutoUpdate(on);
               setAuto(on);
             }}
           />
           <div className="set-row">
             <div>
-              <b>Version {bridge!.appVersion()}</b>
+              <b>Version {updater.appVersion()}</b>
               <p aria-live="polite">{UPDATE_TEXT[update.state](update)}</p>
             </div>
             <button
               className="btn"
               disabled={['checking', 'downloading', 'installing'].includes(update.state)}
-              onClick={() => (['ready', 'permission'].includes(update.state) ? bridge!.installUpdate() : bridge!.checkUpdate())}
+              onClick={() => (['ready', 'permission'].includes(update.state) ? updater!.installUpdate() : updater!.checkUpdate())}
             >
-              <Icon name={update.state === 'ready' ? 'download' : 'refresh'} size={16} /> {['ready', 'permission'].includes(update.state) ? translate('Installer', 'Install') : translate('Rechercher', 'Check for updates')}
+              <Icon name={update.state === 'ready' ? 'download' : 'refresh'} size={16} /> {['ready', 'permission'].includes(update.state) ? update.manual ? translate('Télécharger', 'Download') : translate('Installer', 'Install') : translate('Rechercher', 'Check for updates')}
             </button>
           </div>
         </section>
