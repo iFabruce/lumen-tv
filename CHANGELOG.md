@@ -2,6 +2,17 @@
 
 Ce fichier suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.9.0] - 2026-12-28
+
+### Ajouté
+- Import de chaînes en direct depuis un fichier ou une URL M3U/M3U8, avec groupes, logos et favoris.
+- Accès au direct des portails Stalker / Ministra compatibles avec les appareils enregistrés par le fournisseur.
+- Interface en espagnol, portugais, allemand, italien, chinois simplifié, hindi et arabe. Le texte arabe se lit de droite à gauche.
+- Versions de bureau expérimentales pour Linux (AppImage) et macOS (DMG).
+
+### Corrigé
+- Lecture des liens HLS sans extension et renouvellement des liens de lecture lors du changement de chaîne sur Android.
+
 ## [1.8.0] - 2026-12-28
 
 ### Ajouté

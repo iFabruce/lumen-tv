@@ -32,6 +32,8 @@ Download the file for your device from the [latest release](https://github.com/i
 | Device | File |
 | --- | --- |
 | Windows 10 or 11 | `Lumen-Setup.exe` |
+| Linux x86-64 (experimental) | `Lumen-1.9.0-x86_64.AppImage` |
+| macOS (experimental) | `Lumen-1.9.0-arm64.dmg` |
 | Android TV, Google TV, Android tablet or phone | `Lumen-TV.apk` |
 | Android phone as a TV remote | `Lumen-Telecommande.apk` |
 
@@ -51,7 +53,7 @@ See the [user guide in French](docs/GUIDE.md) for detailed instructions, keyboar
 
 ## Code signing policy
 
-**Lumen 1.8.0 is unsigned.** Lumen TV is applying to the [SignPath Foundation](https://signpath.org/) for Windows code signing. If approved, signed releases will carry this credit:
+**The Lumen 1.9.0 Windows installer is unsigned.** Lumen TV is applying to the [SignPath Foundation](https://signpath.org/) for Windows code signing. If approved, signed releases will carry this credit:
 
 > Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 
