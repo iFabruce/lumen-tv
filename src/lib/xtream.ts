@@ -9,6 +9,8 @@ export interface Category {
   name: string;
 }
 export interface LiveStream {
+  /** HLS manifest detected by content, including extensionless links. */
+  hls?: boolean;
   id: number;
   num: number;
   name: string;
@@ -201,7 +203,7 @@ export class Xtream {
       throw new Error(translate('Proxy local injoignable', 'Can’t reach the local proxy'));
     }
     if (r.status === 502) throw new Error(translate('Serveur IPTV injoignable', 'Can’t reach the IPTV server'));
-    if (!r.ok) throw new Error(translate(`Le serveur a répondu ${r.status}`, `Server returned ${r.status}`));
+    if (!r.ok) throw new Error(translate(`Le serveur a répondu ${r.status}`, "Server returned {0}", r.status));
     const text = await r.text();
     try {
       return JSON.parse(text) as T;
@@ -220,7 +222,7 @@ export class Xtream {
     if (!u) return null;
     const end = num(u.exp_date) * 1000;
     if (u.status === 'Expired' || (end && end < Date.now()))
-      return { title: translate('Abonnement expiré', 'Subscription expired'), text: (end ? translate(`Terminé le ${new Date(end).toLocaleDateString(locale, { dateStyle: 'long' })}. `, `Expired on ${new Date(end).toLocaleDateString(locale, { dateStyle: 'long' })}. `) : '') + translate('Renouvelez-le auprès de votre fournisseur.', 'Renew your subscription with your provider.') };
+      return { title: translate('Abonnement expiré', 'Subscription expired'), text: (end ? translate(`Terminé le ${new Date(end).toLocaleDateString(locale, { dateStyle: 'long' })}. `, "Expired on {0}. ", new Date(end).toLocaleDateString(locale, { dateStyle: 'long' })) : '') + translate('Renouvelez-le auprès de votre fournisseur.', 'Renew your subscription with your provider.') };
     if (num(u.auth) === 0 && u.auth != null) return { title: translate('Identifiants refusés', 'Invalid credentials'), text: translate('Votre fournisseur ne reconnaît plus ce compte.', 'Your provider no longer recognizes this account.') };
     if (u.status && u.status !== 'Active') return { title: translate('Compte suspendu', 'Account suspended'), text: translate('Contactez votre fournisseur.', 'Contact your provider.') };
     return null;

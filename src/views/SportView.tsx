@@ -83,7 +83,7 @@ export function SportView({ api }: { api: Xtream }) {
         <div>
           <h1>{translate('Matchs à revoir', 'Match replays')}</h1>
           <p className="muted" aria-live="polite">
-            {r.loading ? (r.total ? translate(`Recherche en cours : ${r.done} chaînes sur ${r.total}`, `Searching ${r.done} of ${r.total} channels`) : translate('Recherche des matchs…', 'Looking for matches…')) : translate(`${r.matches.length} match${r.matches.length > 1 ? 's' : ''} sur ${r.total} chaîne${r.total > 1 ? 's' : ''}`, `${r.matches.length} match${r.matches.length === 1 ? '' : 'es'} on ${r.total} channel${r.total === 1 ? '' : 's'}`)}
+            {r.loading ? (r.total ? translate(`Recherche en cours : ${r.done} chaînes sur ${r.total}`, "Searching {0} of {1} channels", r.done, r.total) : translate('Recherche des matchs…', 'Looking for matches…')) : translate(`${r.matches.length} match${r.matches.length > 1 ? 's' : ''} sur ${r.total} chaîne${r.total > 1 ? 's' : ''}`, 'Matches: {0} · Channels: {1}', r.matches.length, r.total)}
           </p>
         </div>
         <SearchBox value={q} onChange={setQ} placeholder={translate("Équipe ou compétition", 'Team or competition')} />

@@ -9,6 +9,7 @@ interface Bridge {
   getAccounts(): string;
   setAccounts(json: string): void;
   play(json: string): void;
+  channelLink?(ticket: string, url: string): void;
   /** Positions kept by the player: {key: {pos, dur, t, mark?}}. */
   progress(): string;
   forgetProgress(key: string): void;
@@ -51,6 +52,8 @@ export const isTv = !!bridge && (() => {
 })();
 
 export interface NativeItem {
+  hls?: boolean;
+  resolveOnZap?: boolean;
   /** Live channel id: programme info in the player. */
   id?: number;
   url: string;
@@ -77,11 +80,23 @@ export const whenPlayerCloses = (run: () => void) => {
   onClosed = run;
 };
 let onStopped: (() => void) | null = null;
+type ChannelResolver = (id: number) => Promise<string>;
+let resolveLink: ChannelResolver | undefined;
+
+// Ask for a short-lived URL only when the viewer stops on a new channel.
+(window as unknown as Record<string, unknown>).lumenChannelLink = async (ticket: string, id: number) => {
+  const current = resolveLink;
+  if (!current) return;
+  const url = await current(id).catch(() => '');
+  if (current === resolveLink) bridge?.channelLink?.(ticket, url);
+};
+
 let pending: ((r: NativeResult) => void) | null = null;
 
 (window as unknown as Record<string, unknown>).lumenNativeResult = (json: string) => {
   const cb = pending;
   pending = null;
+  resolveLink = undefined;
   onClosed();
   try {
     cb?.(JSON.parse(json));
@@ -94,7 +109,9 @@ let pending: ((r: NativeResult) => void) | null = null;
 export function playNative(
   req: { live: boolean; items: NativeItem[]; index: number; startAt?: number; replay?: { start: string; minutes: number } },
   onResult?: (r: NativeResult) => void,
+  resolver?: ChannelResolver,
 ) {
+  resolveLink = resolver;
   pending = onResult ?? null;
   bridge!.play(JSON.stringify(req));
 }

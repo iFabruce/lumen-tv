@@ -83,7 +83,7 @@ export function MoviesView({ api }: { api: Xtream }) {
     if (m) setDetail({ movie: m, play: r.play });
   });
 
-  const heading = dq ? translate(`Résultats pour « ${dq} »`, `Results for “${dq}”`) : (catItems.find((c) => c.id === catId)?.label ?? translate('Films', 'Movies'));
+  const heading = dq ? translate(`Résultats pour « ${dq} »`, "Results for “{0}”", dq) : (catItems.find((c) => c.id === catId)?.label ?? translate('Films', 'Movies'));
 
   return (
     <div className="library">

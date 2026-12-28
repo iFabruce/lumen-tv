@@ -23,5 +23,5 @@ export function initUpdate() {
   const now = bridge.appVersion();
   const before = localStorage.getItem('lumen.version');
   localStorage.setItem('lumen.version', now);
-  if (before && before !== now) window.setTimeout(() => toast(translate(`Lumen est à jour : version ${now}`, `Lumen is up to date (version ${now})`), 'check'), 1500);
+  if (before && before !== now) window.setTimeout(() => toast(translate(`Lumen est à jour : version ${now}`, "Lumen is up to date (version {0})", now), 'check'), 1500);
 }

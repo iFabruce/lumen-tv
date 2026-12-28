@@ -1,3 +1,5 @@
+import { Portal } from './lib/portal';
+import { Playlist } from './lib/playlist';
 import { translate } from './lib/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { Xtream } from './lib/xtream';
@@ -33,7 +35,7 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
 export default function App() {
   const [accs] = useStore(accountsStore);
   const active = accs.list.find((a) => a.id === accs.activeId);
-  const api = useMemo(() => (active ? new Xtream(active) : null), [active]);
+  const api = useMemo(() => (active ? (active.source === 'portal' ? new Portal(active) : active.source ? new Playlist(active) : new Xtream(active)) : null), [active]);
   return (
     <>
       <Ambient />
@@ -48,7 +50,7 @@ function Shell({ api }: { api: Xtream }) {
   const [saved, setTab] = useUi('tab', 'home');
   // The TV opens on the home page, like any streaming app.
   const [fresh, setFresh] = useState(isTv);
-  const tab = fresh ? 'home' : saved;
+  const tab = api.acc.source ? 'live' : fresh ? 'home' : saved;
   const go = (t: string) => {
     setFresh(false);
     setTab(t);
@@ -80,7 +82,7 @@ function Shell({ api }: { api: Xtream }) {
           <span>lumen</span>
         </div>
         <div className="rail-tabs">
-          {TABS.map((t) => (
+          {TABS.filter((t) => !api.acc.source || t.id === 'live').map((t) => (
             <button
               key={t.id}
               data-tab={t.id}

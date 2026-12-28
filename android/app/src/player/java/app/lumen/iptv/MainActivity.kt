@@ -15,6 +15,8 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.util.Log
 import android.webkit.ConsoleMessage
+import android.net.Uri
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -95,12 +97,22 @@ class MainActivity : Activity(), Updater.Page {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = request.url.host != HOST
         }
 
-        if (BuildConfig.DEBUG) {
-            web.webChromeClient = object : WebChromeClient() {
-                override fun onConsoleMessage(m: ConsoleMessage): Boolean {
-                    Log.d("LumenWeb", "${m.messageLevel()} ${m.message()} (${m.sourceId()}:${m.lineNumber()})")
-                    return true
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                if (filePicker != null) return false
+                val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                return try {
+                    filePicker = callback
+                    startActivityForResult(pick, 810)
+                    true
+                } catch (_: android.content.ActivityNotFoundException) {
+                    filePicker = null
+                    false
                 }
+            }
+            override fun onConsoleMessage(m: ConsoleMessage): Boolean {
+                if (BuildConfig.DEBUG) Log.d("LumenWeb", "${m.messageLevel()} ${m.message()} (${m.sourceId()}:${m.lineNumber()})")
+                return true
             }
         }
 
@@ -144,7 +156,7 @@ class MainActivity : Activity(), Updater.Page {
                 finish()
             } else {
                 lastBack = now
-                Toast.makeText(this, tr("Appuyez encore sur Retour pour quitter", "Press Back again to exit"), Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, labelText(R.string.lumen_press_back_again_to_exit), Toast.LENGTH_SHORT).show()
             }
         }
         return true
@@ -187,7 +199,20 @@ class MainActivity : Activity(), Updater.Page {
         super.onPause()
     }
 
+    private var filePicker: ValueCallback<Array<Uri>>? = null
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != 810) return
+        val uri = data?.data?.takeIf { resultCode == RESULT_OK && it.scheme == "content" }
+        filePicker?.onReceiveValue(uri?.let { arrayOf(it) })
+        filePicker = null
+    }
+
     override fun onDestroy() {
+        filePicker?.onReceiveValue(null)
+        filePicker = null
         if (current === this) current = null
         Updater.gone(this)
         web.destroy()

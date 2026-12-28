@@ -84,3 +84,6 @@ input::placeholder { color: #9d98b3; opacity: 1; }
 .notice b, .notice span { display: block; }
 .notice span { font-size: 13px; color: var(--soft); }
 .logo { height: 92px; width: auto; align-self: flex-start; margin-bottom: 14px; }
+
+:root[dir=rtl] :is(#address, #code, .pad, .rocker) { direction: ltr; }
+:root[dir=rtl] :is(input, button, h1, h2) { letter-spacing: normal; }

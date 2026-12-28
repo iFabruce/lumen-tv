@@ -2,18 +2,23 @@
 // - in the phone's browser, served by the TV (QR code): requests go to the TV itself;
 // - in the Lumen app on Android (window.LumenRemote): the app finds the TV and does speech recognition.
 (() => {
-  const locale = /^(fr|en)(-|$)/i.test(navigator.language) ? navigator.language : 'en';
-  const lang = locale.slice(0, 2).toLowerCase();
-  const translate = (fr, en) => lang === 'fr' ? fr : en;
+  const codes = ['es', 'pt', 'de', 'it', 'zh', 'hi', 'ar'];
+  const deviceLanguage = navigator.language.split('-')[0].toLowerCase();
+  const index = codes.indexOf(deviceLanguage);
+  const lang = index >= 0 || deviceLanguage === 'fr' ? deviceLanguage : 'en';
+  const locale = lang === deviceLanguage ? navigator.language : lang;
+  const labelFor = (en) => window.remoteLabels?.[en]?.[index] ?? en;
+  const translate = (fr, en) => lang === 'fr' ? fr : labelFor(en);
   document.documentElement.lang = lang;
-  if (lang === 'en') {
-    document.title = 'Lumen Remote';
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  if (lang !== 'fr') {
+    document.title = labelFor('Lumen Remote');
     for (const el of document.querySelectorAll('[data-en]')) {
       const label = el.firstElementChild?.tagName === 'svg' ? el.lastChild : el;
-      label.textContent = el.dataset.en;
+      label.textContent = labelFor(el.dataset.en);
     }
-    for (const el of document.querySelectorAll('[data-label]')) el.setAttribute('aria-label', el.dataset.label);
-    document.getElementById('text').placeholder = 'watch TF1, volume to 30…';
+    for (const el of document.querySelectorAll('[data-label]')) el.setAttribute('aria-label', labelFor(el.dataset.label));
+    document.getElementById('text').placeholder = index < 0 ? 'watch TF1, volume to 30…' : labelFor('Voice commands in English or French');
   }
   const app = window.LumenRemote;
   const $ = (id) => document.getElementById(id);

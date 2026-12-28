@@ -61,7 +61,7 @@ import java.util.Locale
 @OptIn(UnstableApi::class)
 class PlayerActivity : Activity() {
 
-    private data class Item(val url: String, val fallback: String?, val title: String, val subtitle: String?, val key: String?, val id: Int, val mark: String?, val alts: List<String>)
+    private data class Item(val url: String, val fallback: String?, val title: String, val subtitle: String?, val key: String?, val id: Int, val mark: String?, val alts: List<String>, val hls: Boolean, val resolveOnZap: Boolean)
 
     private lateinit var player: ExoPlayer
     /** What the controls drive: [player], or its wrapper for a replay. */
@@ -153,7 +153,7 @@ class PlayerActivity : Activity() {
         player.addAnalyticsListener(object : AnalyticsListener {
             override fun onAudioTrackInitialized(time: AnalyticsListener.EventTime, config: AudioSink.AudioTrackConfig) {
                 encoded = !Util.isEncodingLinearPcm(config.encoding)
-                if (soundAsked && encoded && leveler.mode != Leveler.Mode.OFF) notice(tr("Ce son Dolby ou DTS est décodé par la TV :\nLumen ne peut pas l’équilibrer", "Your TV decodes Dolby or DTS audio.\nLumen can’t balance it."))
+                if (soundAsked && encoded && leveler.mode != Leveler.Mode.OFF) notice(labelText(R.string.lumen_your_tv_decodes_dolby_or_dts_audio_nlumen_can_t_balanc))
                 soundAsked = false
             }
         })
@@ -179,7 +179,7 @@ class PlayerActivity : Activity() {
                 player.prepare()
             }
             player.playWhenReady = true
-            if (startAt > 0) notice(tr("Reprise à ", "Resuming at ") + Util.getStringForTime(StringBuilder(), Formatter(), startAt))
+            if (startAt > 0) notice(labelText(R.string.lumen_resuming_at) + Util.getStringForTime(StringBuilder(), Formatter(), startAt))
             handler.post(sample)
             view.requestFocus()
         }
@@ -193,7 +193,8 @@ class PlayerActivity : Activity() {
         items = (0 until arr.length()).mapNotNull { i ->
             val it = arr.getJSONObject(i)
             val url = it.optString("url")
-            if (!safe(url)) null
+            val resolve = live && it.optBoolean("resolveOnZap") && it.optInt("id") > 0
+            if (!safe(url) && !(resolve && url.isEmpty())) null
             else Item(
                 url,
                 it.optString("fallback").takeIf { f -> safe(f) },
@@ -203,6 +204,8 @@ class PlayerActivity : Activity() {
                 it.optInt("id"),
                 it.optJSONObject("mark")?.toString(),
                 it.optJSONArray("alts")?.let { a -> (0 until a.length()).map(a::getString).filter(::safe) }.orEmpty(),
+                it.optBoolean("hls"),
+                resolve,
             )
         }
         replay = o.optJSONObject("replay")?.let { r -> Replay(r.getString("start"), r.getInt("minutes")) }
@@ -216,14 +219,17 @@ class PlayerActivity : Activity() {
 
     private fun source(item: Item, url: String): MediaSource {
         val media = MediaItem.Builder().setUri(url).setMediaId(item.key ?: url).build()
-        return if (isHls(url)) {
+        return if (item.hls || isHls(url)) {
             HlsMediaSource.Factory(http).setAllowChunklessPreparation(true).createMediaSource(media)
         } else {
             ProgressiveMediaSource.Factory(http).createMediaSource(media)
         }
     }
 
-    private fun isHls(url: String) = Uri.parse(url).path.orEmpty().lowercase().endsWith(".m3u8")
+    private fun isHls(url: String): Boolean {
+        val path = Uri.parse(url).path.orEmpty().lowercase()
+        return path.endsWith(".m3u8") || path.endsWith(".m3u")
+    }
 
     // ---- replays ---------------------------------------------------------
 
@@ -243,23 +249,56 @@ class PlayerActivity : Activity() {
         when {
             !refused && retries < 2 -> { retries++; r.start(at) }
             alt < items[index].alts.size -> { alt++; retries = 0; r.start(at) }
-            else -> fail(tr("Rediffusion indisponible\nVotre fournisseur ne la propose plus. Retour pour quitter", "Replay unavailable\nYour provider no longer offers it. Press Back to exit."))
+            else -> fail(labelText(R.string.lumen_replay_unavailable_nyour_provider_no_longer_offers_it_))
         }
     }
 
     // ---- live -----------------------------------------------------------
 
+    // The first URL is prepared before the activity opens. Resolve subsequent
+    // links on demand, ignoring replies from a channel the viewer already left.
+    private var initialLink = true
+    private var linkTicket: String? = null
+    private val linkTimeout = Runnable {
+        linkTicket = null
+        fail(labelText(R.string.lumen_channel_unavailable_npress_ok_to_retry_or_up_down_to_c))
+    }
+
+    fun receiveLink(ticket: String, url: String) {
+        if (ticket != linkTicket || isFinishing) return
+        handler.removeCallbacks(linkTimeout)
+        linkTicket = null
+        if (!safe(url)) {
+            fail(labelText(R.string.lumen_channel_unavailable_npress_ok_to_retry_or_up_down_to_c))
+            return
+        }
+        startStream(items[index], url)
+    }
+
     private fun loadLive(keepPicture: Boolean = false) {
         handler.removeCallbacks(reconnect)
         view.setKeepContentOnPlayerReset(keepPicture)
         val item = items[index]
-        val url = if (useFallback && item.fallback != null) item.fallback else item.url
         failed = false
         status.visibility = View.GONE
+        if (item.resolveOnZap && !initialLink) {
+            val ticket = SystemClock.elapsedRealtimeNanos().toString()
+            linkTicket = ticket
+            loader.show(true)
+            handler.removeCallbacks(linkTimeout)
+            handler.postDelayed(linkTimeout, 30000)
+            MainActivity.current?.js("window.lumenChannelLink('$ticket', ${item.id})")
+            return
+        }
+        initialLink = false
+        startStream(item, if (useFallback && item.fallback != null) item.fallback else item.url)
+    }
+
+    private fun startStream(item: Item, url: String) {
         player.setMediaSource(source(item, url))
         // The same channel again: ExoPlayer opens it by itself if the provider hangs up,
         // while the reserve is still playing.
-        if (!isHls(url)) player.addMediaSource(source(item, url))
+        if (!item.resolveOnZap && !item.hls && !isHls(url)) player.addMediaSource(source(item, url))
         player.prepare()
         player.playWhenReady = true
     }
@@ -274,6 +313,8 @@ class PlayerActivity : Activity() {
 
     private fun zap(delta: Int) {
         if (items.size < 2) return
+        handler.removeCallbacks(linkTimeout)
+        linkTicket = null
         index = (index + delta).mod(items.size)
         useFallback = false
         retries = 0
@@ -310,7 +351,7 @@ class PlayerActivity : Activity() {
                         loader.show(true)
                         handler.postDelayed({ loadLive() }, 1000L * retries)
                     }
-                    else -> fail(tr("Chaîne indisponible\nOK pour réessayer, haut ou bas pour changer de chaîne", "Channel unavailable\nPress OK to retry or Up/Down to change channels"))
+                    else -> fail(labelText(R.string.lumen_channel_unavailable_npress_ok_to_retry_or_up_down_to_c))
                 }
             } else if (replay != null) {
                 replayError(refused)
@@ -319,7 +360,7 @@ class PlayerActivity : Activity() {
                 loader.show(true)
                 handler.postDelayed({ player.prepare() }, 700L * retries) // resumes at the same position
             } else {
-                fail(tr("Lecture impossible (${error.errorCodeName})\nRetour pour quitter", "Playback failed (${error.errorCodeName})\nPress Back to exit"))
+                fail(labelText(R.string.lumen_playback_failed_0_npress_back_to_exit, error.errorCodeName))
             }
         }
 
@@ -583,7 +624,7 @@ class PlayerActivity : Activity() {
         nowBar.visibility = if (end > start) View.VISIBLE else View.GONE
         if (end > start) nowBar.progress = ((System.currentTimeMillis() - start) * 1000 / (end - start)).toInt()
         nowTimes.text = listOfNotNull(
-            if (end > start) tr("encore ", "") + ((end - System.currentTimeMillis()) / 60_000).coerceAtLeast(1) + tr(" min", " min left") else null,
+            if (end > start) labelText(R.string.lumen_minutes_remaining, ((end - System.currentTimeMillis()) / 60_000).coerceAtLeast(1)) else null,
             if (next.isNotEmpty()) "${hour.format(Date(p.optLong("nextStart")))}  $next" else null,
         ).joinToString("     ·     ")
         nowBox.visibility = View.VISIBLE
@@ -637,7 +678,7 @@ class PlayerActivity : Activity() {
             bar.addView(soundButton, 0)
             tracksButton = ImageButton(this, null, 0, androidx.media3.ui.R.style.ExoStyledControls_Button_Bottom).apply {
                 setImageResource(R.drawable.ic_tracks)
-                contentDescription = tr("Langue et sous-titres", "Audio and subtitles")
+                contentDescription = labelText(R.string.lumen_audio_and_subtitles)
                 isFocusable = true
                 visibility = View.GONE
                 setOnClickListener { showTracksPanel() }

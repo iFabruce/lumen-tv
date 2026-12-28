@@ -92,6 +92,11 @@ class Bridge(private val activity: MainActivity) {
     }
 
     @JavascriptInterface
+    fun channelLink(ticket: String, url: String) = activity.runOnUiThread {
+        PlayerActivity.current?.receiveLink(ticket, url)
+    }
+
+    @JavascriptInterface
     fun nowNext(id: Int, json: String) = activity.runOnUiThread { PlayerActivity.current?.programme(id, json) }
 
     // ---- updates --------------------------------------------------------------

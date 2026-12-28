@@ -57,6 +57,15 @@ export async function clearCache(prefix = '') {
   for (const k of [...mem.keys()]) if (k.startsWith(prefix)) mem.delete(k);
   const keys = await tx<IDBValidKey[]>('readonly', (s) => s.getAllKeys()).catch(() => []);
   await Promise.all(
-    keys.filter((k) => String(k).startsWith(prefix)).map((k) => tx('readwrite', (s) => s.delete(k)).catch(() => {})),
+    keys.filter((k) => prefix ? String(k).startsWith(prefix) : !String(k).startsWith('playlist:')).map((k) => tx('readwrite', (s) => s.delete(k)).catch(() => {})),
   );
+}
+
+// Imported files are source data. Refreshing the catalog must preserve them.
+export function saveImport<T>(id: string, channels: T) {
+  return tx('readwrite', (store) => store.put({ time: Date.now(), channels }, 'playlist:' + id));
+}
+
+export function loadImport<T>(id: string) {
+  return tx<{ time: number; channels: T } | undefined>('readonly', (store) => store.get('playlist:' + id));
 }

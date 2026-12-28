@@ -105,9 +105,9 @@ function volume(it: Extract<Intent, { type: 'volume' }>): Reply {
     return reply(true, it.by > 0 ? 'Volume +' : 'Volume −');
   }
   const wanted = it.set ?? level + it.by!;
-  if (wanted > level && level >= max) return reply(true, translate(`Volume déjà à ${level} %, la limite à la voix est ${max} %`, `Volume is already at ${level}%. Voice control is limited to ${max}%.`));
+  if (wanted > level && level >= max) return reply(true, translate(`Volume déjà à ${level} %, la limite à la voix est ${max} %`, "Volume is already at {0}%. Voice control is limited to {1}%.", level, max));
   const now = bridge!.setVolume(Math.max(0, wanted), Math.max(max, wanted < level ? level : 0));
-  return reply(true, wanted > max && wanted > level ? translate(`Volume ${now} %, limité pour vos oreilles`, `Volume capped at ${now}% to protect your hearing`) : translate(`Volume ${now} %`, `Volume ${now}%`));
+  return reply(true, wanted > max && wanted > level ? translate(`Volume ${now} %, limité pour vos oreilles`, "Volume capped at {0}% to protect your hearing", now) : translate(`Volume ${now} %`, "Volume {0}%", now));
 }
 
 // ---- guide and reminders ------------------------------------------------------------
@@ -126,13 +126,13 @@ async function guide(api: Xtream, it: Extract<Intent, { type: 'guide' }>): Promi
     return reply(true, it.tonight ? translate('Guide TV de ce soir', 'Tonight’s TV guide') : translate('Guide TV', 'TV guide'));
   }
   const c = (await findChannel(api, it.channel)).item;
-  if (!c) return reply(false, translate(`Pas de chaîne « ${it.channel} »`, `No channel named “${it.channel}”`));
+  if (!c) return reply(false, translate(`Pas de chaîne « ${it.channel} »`, "No channel named “{0}”", it.channel));
   await request({ tab: 'guide', at, id: c.id });
   const list = await api.epg(c.id).catch(() => []);
   const i = list.findIndex((e) => e.end > at);
-  if (i < 0) return reply(true, translate(`${pretty(c.name)} : programme non communiqué`, `${pretty(c.name)}: no listings available`));
+  if (i < 0) return reply(true, translate(`${pretty(c.name)} : programme non communiqué`, "{0}: no listings available", pretty(c.name)));
   const next = list[i + 1];
-  return reply(true, `${pretty(c.name)} : ${list[i].title}${next ? translate(`, puis ${next.title} à ${clock(next.start)}`, `, then ${next.title} at ${clock(next.start)}`) : ''}`);
+  return reply(true, `${pretty(c.name)} : ${list[i].title}${next ? translate(`, puis ${next.title} à ${clock(next.start)}`, ", then {0} at {1}", next.title, clock(next.start)) : ''}`);
 }
 
 /** Channels worth searching for a title: favourites, recent ones, then the first of the list. */
@@ -153,7 +153,7 @@ async function remind(api: Xtream, it: Extract<Intent, { type: 'remind' }>): Pro
   let what = it.what;
   if (it.channel) {
     c = (await findChannel(api, it.channel)).item;
-    if (!c) return reply(false, translate(`Pas de chaîne « ${it.channel} »`, `No channel named “${it.channel}”`));
+    if (!c) return reply(false, translate(`Pas de chaîne « ${it.channel} »`, "No channel named “{0}”", it.channel));
   } else if (at != null) {
     // "rappelle-moi TF1 à 21 h": the name is a channel, not a title.
     const m = await findChannel(api, what);
@@ -179,12 +179,12 @@ async function remind(api: Xtream, it: Extract<Intent, { type: 'remind' }>): Pro
     }),
   );
   if (!found) {
-    if (onAir) return reply(true, translate(`C’est en ce moment sur ${pretty(onAir.name)}`, `Playing now on ${pretty(onAir.name)}`));
-    return reply(false, c ? translate(`Rien trouvé sur ${pretty(c.name)}`, `Nothing found on ${pretty(c.name)}`) : translate(`« ${what} » introuvable : dites aussi la chaîne`, `Couldn’t find “${what}”. Try including the channel name.`));
+    if (onAir) return reply(true, translate(`C’est en ce moment sur ${pretty(onAir.name)}`, "Playing now on {0}", pretty(onAir.name)));
+    return reply(false, c ? translate(`Rien trouvé sur ${pretty(c.name)}`, "Nothing found on {0}", pretty(c.name)) : translate(`« ${what} » introuvable : dites aussi la chaîne`, "Couldn’t find “{0}”. Try including the channel name.", what));
   }
   const { c: ch, e } = found;
   addReminder({ acc: api.acc.id, ch: ch.id, channel: pretty(ch.name), title: e.title, start: e.start, end: e.end });
-  return reply(true, translate(`Rappel ajouté : ${e.title}, ${pretty(ch.name)}, ${whenLabel(e.start)}`, `Reminder added: ${e.title}, ${pretty(ch.name)}, ${whenLabel(e.start)}`));
+  return reply(true, translate(`Rappel ajouté : ${e.title}, ${pretty(ch.name)}, ${whenLabel(e.start)}`, "Reminder added: {0}, {1}, {2}", e.title, pretty(ch.name), whenLabel(e.start)));
 }
 
 function forget(what: string): Reply {
@@ -192,9 +192,9 @@ function forget(what: string): Reply {
   if (!list.length) return reply(false, translate('Aucun rappel', 'No reminders'));
   const q = queryTokens(what);
   const out = what ? list.filter((r) => score(r.title, q) || score(r.channel, q)) : list;
-  if (!out.length) return reply(false, translate(`Pas de rappel pour « ${what} »`, `No reminder for “${what}”`));
+  if (!out.length) return reply(false, translate(`Pas de rappel pour « ${what} »`, "No reminder for “{0}”", what));
   out.forEach((r) => removeReminder(r.id));
-  return reply(true, out.length > 1 ? translate(`${out.length} rappels retirés`, `${out.length} reminders removed`) : translate(`Rappel retiré : ${out[0].title}`, `Reminder removed: ${out[0].title}`));
+  return reply(true, out.length > 1 ? translate(`${out.length} rappels retirés`, "{0} reminders removed", out.length) : translate(`Rappel retiré : ${out[0].title}`, "Reminder removed: {0}", out[0].title));
 }
 
 async function run(text: string): Promise<Reply> {
@@ -233,11 +233,11 @@ async function run(text: string): Promise<Reply> {
   }
   if (it.type === 'replay') {
     await request({ tab: 'sport', query: it.query });
-    return reply(true, translate(`Matchs à revoir : ${it.query}`, `Match replays: ${it.query}`));
+    return reply(true, translate(`Matchs à revoir : ${it.query}`, "Match replays: {0}", it.query));
   }
   if (it.type === 'number') {
     const ch = (await api.liveStreams()).find((c) => c.num === it.num);
-    if (!ch) return reply(false, translate(`Pas de chaîne ${it.num}`, `No channel ${it.num}`));
+    if (!ch) return reply(false, translate(`Pas de chaîne ${it.num}`, "No channel {0}", it.num));
     await watchChannel(ch.id);
     return reply(true, ch.name);
   }
@@ -263,7 +263,7 @@ async function run(text: string): Promise<Reply> {
     }
     if (show?.item && show.score === 100 && show.ties === 1 && film?.score !== 100) {
       await request({ tab: 'series', id: show.item.id });
-      return reply(true, translate(`${show.item.name} : dites « lecture » pour lancer`, `${show.item.name}: say “play” to start`));
+      return reply(true, translate(`${show.item.name} : dites « lecture » pour lancer`, "{0}: say “play” to start", show.item.name));
     }
   }
   // Not certain: show the results and let the viewer choose.
@@ -273,9 +273,9 @@ async function run(text: string): Promise<Reply> {
     ['live', live?.score ?? 0],
   ];
   const [tab, top] = options.reduce((a, b) => (b[1] > a[1] ? b : a));
-  if (!top) return reply(false, translate(`Rien trouvé pour « ${it.query} »`, `No results for “${it.query}”`));
+  if (!top) return reply(false, translate(`Rien trouvé pour « ${it.query} »`, "No results for “{0}”", it.query));
   await request({ tab, query: it.query });
-  return reply(true, translate(`Résultats sur la TV pour « ${it.query} »`, `Results on TV for “${it.query}”`));
+  return reply(true, translate(`Résultats sur la TV pour « ${it.query} »`, "Results on TV for “{0}”", it.query));
 }
 
 /** What the Android side may call on the page. */

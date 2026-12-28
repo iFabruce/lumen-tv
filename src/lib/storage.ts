@@ -42,6 +42,7 @@ export function useStore<T>(s: Store<T>) {
 }
 
 export interface Account {
+  source?: 'url' | 'file' | 'portal';
   id: string;
   name: string;
   server: string;

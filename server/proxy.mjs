@@ -44,11 +44,23 @@ export async function handleProxy(req, res) {
 
   const ac = new AbortController();
   res.on('close', () => ac.abort());
+  const portal = asked.searchParams.get('portal') === '1';
+  const login = {};
+  if (portal) {
+    const mac = req.headers['x-portal-mac'];
+    const token = req.headers['x-portal-token'];
+    if (!/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/i.test(mac) || (token && !/^[\w.~-]+$/.test(token))) {
+      res.writeHead(400).end();
+      return;
+    }
+    login.cookie = 'mac=' + encodeURIComponent(mac);
+    if (token) login.authorization = 'Bearer ' + token;
+  }
   const open = (range) =>
     fetch(target, {
-      headers: { 'user-agent': UA, accept: '*/*', 'accept-encoding': 'identity', ...(range && { range }) },
+      headers: { ...login, 'user-agent': UA, accept: '*/*', 'accept-encoding': 'identity', ...(range && { range }) },
       signal: ac.signal,
-      redirect: 'follow',
+      redirect: portal ? 'error' : 'follow',
     });
 
   if (asked.pathname.endsWith('/info')) return sendInfo(res, target, open);
@@ -65,11 +77,23 @@ export async function handleProxy(req, res) {
     return;
   }
 
+  if (portal) {
+    res.writeHead(up.status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    try {
+      return res.end(await up.text());
+    } catch {
+      return res.destroy();
+    }
+  }
   const type = up.headers.get('content-type') || '';
   const finalPath = new URL(up.url).pathname.toLowerCase();
   const isPlaylist = /mpegurl/i.test(type) || finalPath.endsWith('.m3u8') || finalPath.endsWith('.m3u');
 
-  if (isPlaylist && up.ok) {
+  if (asked.searchParams.get('playlist') === '1') {
+    // The importer resolves relative channel URLs itself, including redirects.
+    res.setHeader('X-Playlist-Base', up.url);
+    res.setHeader('cache-control', 'no-store');
+  } else if (isPlaylist && up.ok) {
     try {
       const text = await up.text();
       res.statusCode = up.status;

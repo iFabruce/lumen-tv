@@ -11,7 +11,7 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-6a4dff" /></a>
 </p>
 
-Lumen follows your device language at startup. It uses French on French-speaking devices and English everywhere else. The screenshots below show the French interface.
+At startup, Lumen uses your device language. It supports Arabic, English, French, German, Hindi, Italian, Portuguese, Simplified Chinese, and Spanish. Other languages fall back to English. Voice commands work in English and French. The screenshots below show the French interface.
 
 ![Lumen home screen with a featured series, recently added movies, and new episodes](docs/home.png)
 
@@ -21,7 +21,9 @@ Lumen follows your device language at startup. It uses French on French-speaking
 
 ## What you need
 
-Lumen plays content from your own Xtream Codes account. Use it only for content you have permission to watch. Lumen does not provide, sell, or recommend channels, playlists, or subscriptions.
+Sign in with your own Xtream Codes account or choose **M3U / M3U8** to load live channels from a file or a playlist URL. A local playlist needs absolute HTTP or HTTPS stream URLs. For a single HLS stream, enter its URL. Playlist profiles open directly in Live TV.
+
+For Stalker / Ministra live TV, choose **Stalker**, enter your provider’s portal endpoint and the MAC address they registered for you. This client supports portals that use a MAC session and return HTTP(S) playback links. Ask your provider for the exact API endpoint if their portal requires redirects. M3U and portal profiles support live channels, groups and favorites. The guide, replay, movies and series currently require Xtream Codes. Use Lumen only for content you have permission to watch. Lumen does not provide, sell, or recommend channels, playlists, or subscriptions.
 
 ## Installation
 
@@ -30,6 +32,8 @@ Download the file for your device from the [latest release](https://github.com/i
 | Device | File |
 | --- | --- |
 | Windows 10 or 11 | `Lumen-Setup.exe` |
+| Linux x86-64 (experimental) | `Lumen-1.9.0-x86_64.AppImage` |
+| macOS (experimental) | `Lumen-1.9.0-arm64.dmg` |
 | Android TV, Google TV, Android tablet or phone | `Lumen-TV.apk` |
 | Android phone as a TV remote | `Lumen-Telecommande.apk` |
 
@@ -49,7 +53,7 @@ See the [user guide in French](docs/GUIDE.md) for detailed instructions, keyboar
 
 ## Code signing policy
 
-**Lumen 1.8.0 is unsigned.** Lumen TV is applying to the [SignPath Foundation](https://signpath.org/) for Windows code signing. If approved, signed releases will carry this credit:
+**The Lumen 1.9.0 Windows installer is unsigned.** Lumen TV is applying to the [SignPath Foundation](https://signpath.org/) for Windows code signing. If approved, signed releases will carry this credit:
 
 > Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 
@@ -62,11 +66,20 @@ See the [privacy policy](https://github.com/iFabruce/lumen-tv#privacy-policy) fo
 
 ## Privacy policy
 
-Lumen stores your profiles, favorites, and playback progress on your device. On Windows, the local server saves account details in `data/accounts.json` and can fall back to browser storage. When you sign in or play content, Lumen sends credentials and requests to your chosen IPTV provider. Your provider and its media hosts can see your IP address and the content you request.
+Imported playlists, stream links and provider-issued portal identifiers are stored on the device. When you use Stalker, the player sends the registered MAC address to your portal to request a session. Imported playlist URLs can contain private tokens. URL imports contact the playlist host to refresh the channel list. Playing a channel sends its stream URL to the corresponding media host. Lumen stores your profiles, favorites, and playback progress on your device. On desktop, the local server saves account details in `data/accounts.json` and can fall back to browser storage. When you sign in or play content, Lumen sends credentials and requests to your chosen IPTV provider. Your provider and its media hosts can see your IP address and the content you request.
 
 The home screen fetches public movie charts from [Apple](https://www.apple.com/legal/privacy/) and [Cinemeta](https://www.stremio.com/privacy) and matches titles against your catalog locally. Those services receive your IP address when Lumen requests the charts. Lumen does not send them your IPTV credentials or viewing history.
 
 On Android, Lumen checks [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) for updates. The phone remote sends commands to your paired TV over the local network. When you use voice commands, your phone’s speech recognition service may process audio online under its own privacy policy.
+
+## Desktop builds
+
+Run these commands on the target operating system. Linux and macOS builds are experimental. The macOS disk image is unsigned.
+
+| Platform | Command | Output |
+| --- | --- | --- |
+| Linux | `npm run linux` | AppImage |
+| macOS | `npm run mac` | DMG |
 
 ## Development
 

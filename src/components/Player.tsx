@@ -15,6 +15,7 @@ export interface PlayerProps {
   /** Upstream URLs, tried in order: the next one is a fallback. */
   sources: string[];
   live?: boolean;
+  hlsStream?: boolean;
   title?: string;
   subtitle?: string;
   startAt?: number;
@@ -83,6 +84,7 @@ function mediaErrorText(err: MediaError | null) {
 export function Player({
   sources,
   live,
+  hlsStream,
   title,
   subtitle,
   startAt,
@@ -262,7 +264,7 @@ export function Player({
       };
 
       try {
-        if (path.endsWith('.m3u8')) {
+        if (hlsStream || /\.m3u8?$/.test(path)) {
           const { default: Hls } = await import('hls.js');
           if (stale()) return;
           if (!Hls.isSupported()) {
@@ -344,13 +346,13 @@ export function Player({
                 return;
               }
               const code = (d.response as { code?: number } | undefined)?.code ?? 0;
-              fail(d.type === Hls.ErrorTypes.NETWORK_ERROR ? translate('Flux injoignable', 'Can’t reach the stream') : translate(`Erreur HLS (${d.details})`, `HLS error (${d.details})`), code >= 400 && code < 500);
+              fail(d.type === Hls.ErrorTypes.NETWORK_ERROR ? translate('Flux injoignable', 'Can’t reach the stream') : translate(`Erreur HLS (${d.details})`, "HLS error ({0})", d.details), code >= 400 && code < 500);
             });
             hls.loadSource(url);
             hls.attachMedia(video);
             engineRef.current = { destroy: () => hls.destroy() };
           }
-        } else if (path.endsWith('.ts')) {
+        } else if (path.endsWith('.ts') || (live && !/\.(mp4|webm|ogg|mp3|aac)$/.test(path))) {
           const { default: mpegts } = await import('mpegts.js');
           if (stale()) return;
           if (!mpegts.isSupported()) {
@@ -385,7 +387,7 @@ export function Player({
             control.current.showSub = showPictures;
             p.on(mpegts.Events.ERROR, (type: string, detail: string, info?: { code?: number }) => {
               const code = info?.code ?? 0;
-              fail(type === 'NetworkError' ? translate('Flux injoignable', 'Can’t reach the stream') : translate(`Erreur de flux (${detail || type})`, `Stream error (${detail || type})`), code >= 400 && code < 500);
+              fail(type === 'NetworkError' ? translate('Flux injoignable', 'Can’t reach the stream') : translate(`Erreur de flux (${detail || type})`, "Stream error ({0})", detail || type), code >= 400 && code < 500);
             });
             p.attachMediaElement(video);
             p.load();
@@ -468,7 +470,8 @@ export function Player({
     // Watchdog: last resort when nothing above noticed. The live loader reconnects by itself first.
     const watchdog = window.setInterval(() => {
       if (video.paused || video.seeking || Date.now() - startedAt < 10000) return;
-      const limit = !live ? 25000 : sources[idx].includes('.m3u8') ? 20000 : 30000;
+      const hls = hlsStream || sources[idx].includes('.m3u8');
+      const limit = !live ? 25000 : hls ? 20000 : 30000;
       if (Date.now() - Math.max(lastProgress, startedAt) > limit) fail(translate('Le flux ne répond plus', 'Stream stopped responding'));
     }, 2000);
 

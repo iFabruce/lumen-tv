@@ -18,7 +18,7 @@ class LogoLoader(context: Context) : View(context) {
 
     init {
         visibility = GONE
-        contentDescription = tr("Chargement", "Loading")
+        contentDescription = labelText(R.string.lumen_loading)
     }
 
     /** Appears after a short wait: a quick start shows nothing. */
