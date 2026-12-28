@@ -2,6 +2,11 @@
 
 Ce fichier suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Ajouté
+- Mise à jour automatique sur Windows et Linux (AppImage) : Lumen télécharge la nouvelle version, puis l’installe en un clic ou en quittant l’app. Sur macOS, Lumen prévient et ouvre la page de téléchargement.
+
 ## [1.9.0] - 2026-12-28
 
 ### Ajouté

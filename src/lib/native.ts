@@ -4,7 +4,19 @@
 /** Quiet voices raised, sudden action held back: off, usual, or stronger for the night. */
 export type Leveling = 'OFF' | 'NORMAL' | 'NIGHT';
 
-interface Bridge {
+/** Updates: Updater.kt on Android, desktop/updater.mjs on a computer. */
+interface Updater {
+  /** macOS: the new version has to be downloaded and put in place by hand. */
+  manualUpdate?: boolean;
+  appVersion(): string;
+  updateState(): string;
+  checkUpdate(): void;
+  installUpdate(): void;
+  autoUpdate(): boolean;
+  setAutoUpdate(on: boolean): void;
+}
+
+interface Bridge extends Updater {
   isTv(): boolean;
   getAccounts(): string;
   setAccounts(json: string): void;
@@ -32,15 +44,12 @@ interface Bridge {
   setReminders(json: string): void;
   /** Programme on air for the channel shown in the player. */
   nowNext(id: number, json: string): void;
-  appVersion(): string;
-  updateState(): string;
-  checkUpdate(): void;
-  installUpdate(): void;
-  autoUpdate(): boolean;
-  setAutoUpdate(on: boolean): void;
 }
 
 export const bridge = (window as unknown as { LumenNative?: Bridge }).LumenNative;
+
+/** Undefined in a browser: nothing to update there. */
+export const updater = bridge ?? (window as unknown as { LumenDesktop?: Updater }).LumenDesktop;
 
 export const isNative = !!bridge;
 export const isTv = !!bridge && (() => {
